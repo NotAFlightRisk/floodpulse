@@ -8,15 +8,13 @@
   import Masthead from '#lib/components/Masthead.svelte';
   import { Feed, provideFeed } from '#lib/live.svelte.js';
   import {
-    description,
     imageAlt,
     name,
     official,
     relatedApps,
     site,
     source,
-    structuredData,
-    title
+    structuredData
   } from '#lib/meta.js';
   import { loadPlausible } from '#lib/plausible.js';
   import { provideSpotlight, Spotlight } from '#lib/spotlight.svelte.js';
@@ -59,13 +57,9 @@
 </script>
 
 <svelte:head>
-  <title>{title}</title>
-  <meta name="description" content={description} />
   <link rel="canonical" href={`${site}${page.url.pathname}`} />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content={name} />
-  <meta property="og:title" content={title} />
-  <meta property="og:description" content={description} />
   <meta property="og:url" content={`${site}${page.url.pathname}`} />
   <meta property="og:image" content={`${site}/og.png`} />
   <meta property="og:image:alt" content={imageAlt} />

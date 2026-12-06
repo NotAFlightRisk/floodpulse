@@ -2,6 +2,7 @@
   import ExternalLink from '#lib/components/ExternalLink.svelte';
   import Glyph from '#lib/components/Glyph.svelte';
   import Hydrograph from '#lib/components/Hydrograph.svelte';
+  import Meta from '#lib/components/Meta.svelte';
   import Neighbour from '#lib/components/Neighbour.svelte';
   import Pier from '#lib/components/Pier.svelte';
   import RiverProfile from '#lib/components/RiverProfile.svelte';
@@ -59,15 +60,12 @@
   });
 </script>
 
-<svelte:head>
-  <title>{gauge.name}{place ? ` (${place})` : ''}: {reading} | {name}</title>
-  <meta
-    name="description"
-    content="Live {kindLabel[gauge.kind].toLowerCase()} level at {gauge.name}{place
-      ? `, ${place}`
-      : ''}: {reading}. Five days of readings, its normal range and record high, from the Environment Agency."
-  />
-</svelte:head>
+<Meta
+  title="{gauge.name}{place ? ` (${place})` : ''}: {reading} | {name}"
+  description="Live {kindLabel[gauge.kind].toLowerCase()} level at {gauge.name}{place
+    ? `, ${place}`
+    : ''}: {reading}. Five days of readings, its normal range and record high, from the Environment Agency."
+/>
 
 <article class="gauge">
   <a class="back" href="/">All rivers</a>
