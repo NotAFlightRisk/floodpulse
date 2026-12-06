@@ -1,5 +1,6 @@
 <script lang="ts">
   import ExternalLink from '#lib/components/ExternalLink.svelte';
+  import Meta from '#lib/components/Meta.svelte';
   import Plaque from '#lib/components/Plaque.svelte';
   import { ago, clock, date, severityLabel } from '#lib/format.js';
   import { useFeed } from '#lib/live.svelte.js';
@@ -14,15 +15,12 @@
   const since = $derived(warning.changed ?? warning.raised);
 </script>
 
-<svelte:head>
-  <title>{severityLabel[warning.severity]}: {warning.label} | {name}</title>
-  <meta
-    name="description"
-    content="{severityLabel[
-      warning.severity
-    ]} in force for {warning.label}, from the Environment Agency."
-  />
-</svelte:head>
+<Meta
+  title="{severityLabel[warning.severity]}: {warning.label} | {name}"
+  description="{severityLabel[
+    warning.severity
+  ]} in force for {warning.label}, from the Environment Agency."
+/>
 
 <article class="warning">
   <a class="back" href="/">All rivers</a>

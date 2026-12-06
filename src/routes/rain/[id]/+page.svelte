@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Meta from '#lib/components/Meta.svelte';
   import { ago, clock, millimetres, span } from '#lib/format.js';
   import { fetchHistory } from '#lib/history.js';
   import { useFeed } from '#lib/live.svelte.js';
@@ -29,13 +30,10 @@
   const tallest = $derived(Math.max(1, ...hours.map((hour) => hour.mm)));
 </script>
 
-<svelte:head>
-  <title>Rain gauge {gauge.id} | {name}</title>
-  <meta
-    name="description"
-    content="Live rainfall at Environment Agency rain gauge {gauge.id}, hour by hour over the last day."
-  />
-</svelte:head>
+<Meta
+  title="Rain gauge {gauge.id} | {name}"
+  description="Live rainfall at Environment Agency rain gauge {gauge.id}, hour by hour over the last day."
+/>
 
 <article class="rain">
   <a class="back" href="/">All rivers</a>

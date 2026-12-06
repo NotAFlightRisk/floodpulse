@@ -3,10 +3,12 @@
   import { MediaQuery } from 'svelte/reactivity';
   import Glyph from '#lib/components/Glyph.svelte';
   import Key from '#lib/components/Key.svelte';
+  import Meta from '#lib/components/Meta.svelte';
   import Plaque from '#lib/components/Plaque.svelte';
   import RiverProfile from '#lib/components/RiverProfile.svelte';
   import { ago, metres, severityLabel, signed } from '#lib/format.js';
   import { useFeed } from '#lib/live.svelte.js';
+  import { description, title } from '#lib/meta.js';
   import { current } from '#lib/rivers.js';
   import { summarise } from '#lib/summary.js';
   import type { River } from '#lib/types.js';
@@ -29,6 +31,8 @@
       : `${high} of ${gauges(stops.length)} above normal`;
   }
 </script>
+
+<Meta {title} {description} />
 
 <div class="overview">
   <h1 class="visually-hidden">River levels and flood warnings across England</h1>

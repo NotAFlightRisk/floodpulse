@@ -1,5 +1,6 @@
 <script lang="ts">
   import Glyph from '#lib/components/Glyph.svelte';
+  import Meta from '#lib/components/Meta.svelte';
   import RiverProfile from '#lib/components/RiverProfile.svelte';
   import { metres, stale, stateLabel } from '#lib/format.js';
   import { useFeed } from '#lib/live.svelte.js';
@@ -36,14 +37,11 @@
   );
 </script>
 
-<svelte:head>
-  <title>{river.name}: levels at {river.stops.length} gauges | {name}</title>
-  <meta
-    name="description"
-    content="Live levels along the {river.name}, from its source to {mouth}: {river.stops
-      .length} Environment Agency gauges, each read against its own normal range."
-  />
-</svelte:head>
+<Meta
+  title="{river.name}: levels at {river.stops.length} gauges | {name}"
+  description="Live levels along the {river.name}, from its source to {mouth}: {river.stops
+    .length} Environment Agency gauges, each read against its own normal range."
+/>
 
 <article class="river">
   <a class="back" href="/">All rivers</a>
