@@ -14,7 +14,7 @@
   import { onMount, untrack } from 'svelte';
   import { MediaQuery } from 'svelte/reactivity';
   import { goto } from '$app/navigation';
-  import { metres, millimetres, severityLabel, stale, stateLabel } from '#lib/format.js';
+  import { metres, millimetres, severityLabel, span, stale, stateLabel } from '#lib/format.js';
   import { gauge, plaque, RATIO, SEVERITIES, STATES, streaks, TRENDS } from '#lib/map/icons.js';
   import {
     FLOW_FROM,
@@ -103,16 +103,20 @@
     collection(
       data.rain
         .filter((r) => r.mm !== undefined && !stale(r.at))
-        .map((r) => ({
-          type: 'Feature' as const,
-          geometry: point(r.lon, r.lat),
-          properties: {
-            id: r.id,
-            mm: r.mm!,
-            weight: weight(r.mm!),
-            label: `${millimetres(r.mm!)} in the last 15 min`
-          }
-        }))
+        .map((r) => {
+          // drawn as a quarter-hour's worth, so an hourly gauge doesn't look four times as wet
+          const mm = (r.mm! * 15) / (r.minutes ?? 15);
+          return {
+            type: 'Feature' as const,
+            geometry: point(r.lon, r.lat),
+            properties: {
+              id: r.id,
+              mm,
+              weight: weight(mm),
+              label: `${millimetres(r.mm!)} in the last ${span(r.minutes)}`
+            }
+          };
+        })
     );
 
   // drizzle still shows, and a millimetre in fifteen minutes is as heavy as the cloud gets

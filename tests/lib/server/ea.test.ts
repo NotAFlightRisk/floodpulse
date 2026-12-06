@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { toReadings, toStation, toWarning } from '../../../src/lib/server/ea.ts';
+import { toRainStation, toReadings, toStation, toWarning } from '../../../src/lib/server/ea.ts';
 
 const base = 'http://environment.data.gov.uk/flood-monitoring/id';
 const measure = (qualifier: string, unitName = 'mASD', id = qualifier.toLowerCase()) => ({
@@ -62,12 +62,34 @@ describe('toStation', () => {
     expect(toStation({ ...raw, measures: measure('Stage', 'mm') })).toBeUndefined();
   });
 
+  it('counts a stage gauge on the sea as tidal', () => {
+    expect(toStation({ ...raw, riverName: 'Tide' })?.kind).toBe('tidal');
+    expect(toStation({ ...raw, riverName: 'North Sea' })?.kind).toBe('tidal');
+  });
+
   it('ignores a scale that is only a link, and a range that runs backwards', () => {
     expect(
       toStation({ ...raw, stageScale: `${base}/stations/S1/stageScale` })?.low
     ).toBeUndefined();
     const backwards = { typicalRangeLow: 1, typicalRangeHigh: 0.5 };
     expect(toStation({ ...raw, stageScale: backwards })?.high).toBeUndefined();
+  });
+});
+
+describe('toRainStation', () => {
+  const rain = (period: number, unitName: string) => ({
+    '@id': `${base}/measures/R1-rainfall-tipping_bucket_raingauge-t-${period}-${unitName}`,
+    parameter: 'rainfall',
+    period,
+    unitName
+  });
+  const station = { notation: 'R1', lat: 52.1, long: -1.2 };
+
+  it('takes the measure in millimetres, and how long each reading covers', () => {
+    const found = toRainStation({ ...station, measures: [rain(900, '---'), rain(900, 'mm')] });
+    expect(found).toMatchObject({ measure: 'R1-rainfall-tipping_bucket_raingauge-t-900-mm' });
+    expect(found?.minutes).toBeUndefined();
+    expect(toRainStation({ ...station, measures: rain(3600, 'mm') })?.minutes).toBe(60);
   });
 });
 
@@ -88,6 +110,13 @@ describe('toReadings', () => {
     ]);
     expect([...readings.keys()]).toEqual(['A-level', 'C-level']);
     expect(readings.get('C-level')?.value).toBe(0.4);
+  });
+
+  it('skips a reading whose time makes no sense', () => {
+    const readings = toReadings([
+      { measure: `${base}/measures/A-level`, dateTime: 'not a time', value: 1.2 }
+    ]);
+    expect(readings.size).toBe(0);
   });
 });
 
