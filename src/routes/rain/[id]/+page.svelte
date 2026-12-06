@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { ago, clock, millimetres } from '#lib/format.js';
+  import { ago, clock, millimetres, span } from '#lib/format.js';
   import { fetchHistory } from '#lib/history.js';
   import { useFeed } from '#lib/live.svelte.js';
   import { name } from '#lib/meta.js';
@@ -43,7 +43,7 @@
   {#if gauge.mm !== undefined && gauge.at}
     <p class="reading">
       <strong>{millimetres(gauge.mm)}</strong>
-      <span>in the 15 minutes to {clock(gauge.at)} ({ago(gauge.at, feed.now)})</span>
+      <span>in the {span(gauge.minutes)} to {clock(gauge.at)} ({ago(gauge.at, feed.now)})</span>
     </p>
   {/if}
   <section>

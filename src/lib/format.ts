@@ -21,6 +21,7 @@ export const metres = (value: number) => `${value.toFixed(2)} m`;
 export const signed = (value: number) =>
   `${value > 0 ? '+' : value < 0 ? '-' : ''}${metres(Math.abs(value))}`;
 export const millimetres = (value: number) => `${value.toFixed(1)} mm`;
+export const span = (minutes = 15) => (minutes === 60 ? 'hour' : `${minutes} minutes`);
 export const date = (iso: string) => dates.format(parse(iso));
 export const clock = (iso: string | number) =>
   clocks.format(typeof iso === 'number' ? iso : parse(iso));

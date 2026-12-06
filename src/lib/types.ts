@@ -39,6 +39,8 @@ export interface RainStation {
   lat: number;
   lon: number;
   measure: string;
+  /** How long each reading covers, when it isn't the usual 15 minutes */
+  minutes?: number;
 }
 
 export interface RainGauge extends RainStation {

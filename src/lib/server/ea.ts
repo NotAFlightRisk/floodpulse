@@ -37,6 +37,8 @@ const QUALIFIERS: [string, Kind, string][] = [
 
 // metres, bare or above a datum (so not mm or m3/s)
 const METRES = /^m(AOD|ASD|ACD|BDAT)?$/;
+// a handful of gauges on the coast call the sea their river
+const SEAS = new Set(['Tide', 'North Sea']);
 
 const mark = (raw: unknown): Mark | undefined => {
   const value = num((raw as Raw | undefined)?.value);
@@ -63,14 +65,15 @@ export function toStation(raw: Raw): Station | undefined {
     const low = num(scale.typicalRangeLow);
     const high = num(scale.typicalRangeHigh);
     const ranged = low !== undefined && high !== undefined && high > low;
+    const river = text(raw.riverName);
     return {
       id,
       name: text(raw.label) ?? id,
-      river: text(raw.riverName),
+      river,
       town: text(raw.town),
       lat,
       lon,
-      kind,
+      kind: SEAS.has(river ?? '') ? 'tidal' : kind,
       measure: tail(measure['@id']),
       unit: text(measure.unitName)!,
       rloi: text(raw.RLOIid),
@@ -86,9 +89,13 @@ export function toRainStation(raw: Raw): RainStation | undefined {
   const id = text(raw.notation);
   const lat = num(raw.lat);
   const lon = num(raw.long);
-  const measure = list(raw.measures).find((m) => text(m.parameter) === 'rainfall');
+  const measure = list(raw.measures).find(
+    (m) => text(m.parameter) === 'rainfall' && text(m.unitName) === 'mm'
+  );
   if (!id || lat === undefined || lon === undefined || !measure) return;
-  return { id, lat, lon, measure: tail(measure['@id']) };
+  const station: RainStation = { id, lat, lon, measure: tail(measure['@id']) };
+  const minutes = (num(measure.period) ?? 900) / 60;
+  return minutes === 15 ? station : { ...station, minutes };
 }
 
 /** Newest reading per measure, keyed by the measure's own id */
@@ -99,7 +106,7 @@ export function toReadings(raw: Raw[]) {
     const at = text(reading.dateTime);
     const measure = tail(reading.measure);
     const known = readings.get(measure);
-    if (value === undefined || !at || !measure) continue;
+    if (value === undefined || !at || Number.isNaN(Date.parse(at)) || !measure) continue;
     if (!known || Date.parse(at) > Date.parse(known.at)) readings.set(measure, { value, at });
   }
   return readings;

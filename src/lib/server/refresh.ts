@@ -6,12 +6,15 @@ import { report } from './report.ts';
 import { readJson, write } from './store.ts';
 
 interface Catalogue {
+  version: number;
   builtAt: string;
   stations: Station[];
   rain: RainStation[];
   areas: Record<string, [number, number]>;
 }
 
+// bump when what goes in the catalogue changes, so a stored one gets rebuilt
+const VERSION = 2;
 const DAY = 24 * 60 * 60_000;
 // the EA updates every 15 minutes, so anything sooner is just asking twice
 const QUIET = 5 * 60_000;
@@ -28,6 +31,7 @@ async function buildCatalogue(): Promise<Catalogue> {
     items('/id/floodAreas?_limit=10000')
   ]);
   return {
+    version: VERSION,
     builtAt: new Date().toISOString(),
     stations: levels.map(toStation).filter(defined),
     rain: rain.map(toRainStation).filter(defined),
@@ -38,7 +42,7 @@ async function buildCatalogue(): Promise<Catalogue> {
 // stations barely change, so a day-old list beats no list when the EA is down
 async function catalogue() {
   const known = await readJson<Catalogue>('catalogue');
-  if (known && age(known.builtAt) < DAY) return known;
+  if (known?.version === VERSION && age(known.builtAt) < DAY) return known;
   try {
     const fresh = await buildCatalogue();
     await write('catalogue', fresh);
@@ -56,19 +60,23 @@ async function update() {
   const { stations, rain, areas } = await catalogue();
   const [readings, floods, trail] = await Promise.all([
     items('/data/readings?latest'),
-    items('/id/floods'),
+    items('/id/floods').catch((err) => report(err).then(() => undefined)),
     readJson<Trail>('trail')
   ]);
   const latest = toReadings(readings);
   const read = readGauges(stations, latest, trail ?? {});
+  // the last warnings we had beat none at all, and the levels shouldn't wait on them
+  const warnings = floods
+    ? floods
+        .map((flood) => toWarning(flood, areas))
+        .filter(defined)
+        .sort((a, b) => a.severity - b.severity)
+    : (summary?.warnings ?? []);
   const live: Live = {
     fetchedAt: new Date().toISOString(),
     gauges: read.gauges,
     rain: rain.map((station) => ({ ...station, ...renamed(latest.get(station.measure)) })),
-    warnings: floods
-      .map((flood) => toWarning(flood, areas))
-      .filter(defined)
-      .sort((a, b) => a.severity - b.severity)
+    warnings
   };
   await Promise.all([
     write('live', live),
