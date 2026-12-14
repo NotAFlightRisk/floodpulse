@@ -28,25 +28,25 @@
     "#lib/*": "./src/lib/*"
   },
   "devDependencies": {
-    "@fontsource-variable/mona-sans": "^5.3.0",
+    "@fontsource-variable/mona-sans": "^5.3.1",
     "@maplibre/geojson-vt": "^7.0.1",
-    "@maplibre/vt-pbf": "^4.3.3",
-    "@sentry/browser": "^11.23.0",
-    "@sentry/vite-plugin": "^11.23.0",
+    "@maplibre/vt-pbf": "^4.3.4",
+    "@sentry/browser": "^11.27.0",
+    "@sentry/vite-plugin": "^11.27.0",
     "@sveltejs/adapter-cloudflare": "^8.0.2",
-    "@sveltejs/adapter-node": "^6.0.6",
-    "@sveltejs/kit": "^3.5.0",
+    "@sveltejs/adapter-node": "^6.0.7",
+    "@sveltejs/kit": "^3.5.2",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
-    "@types/node": "^26.6.11",
-    "maplibre-gl": "^6.21.0",
+    "@types/node": "^26.6.12",
+    "maplibre-gl": "^6.22.0",
     "prettier": "^3.10.2",
     "prettier-plugin-svelte": "^4.2.0",
     "svelte": "^5.60.2",
     "svelte-check": "^4.7.9",
     "tinyqueue": "^3.0.0",
     "typescript": "^6.0.3",
-    "vite": "^8.4.1",
+    "vite": "^8.4.2",
     "vitest": "^5.1.2",
-    "wrangler": "^4.171.0"
+    "wrangler": "^4.173.1"
   }
 }
