@@ -19,9 +19,14 @@ describe('ago', () => {
 
 describe('stale', () => {
   it('gives up on a gauge after two hours, or one with no reading at all', () => {
-    expect(stale('2026-10-19T13:30:00Z', now)).toBe(false);
-    expect(stale('2026-10-19T12:30:00Z', now)).toBe(true);
-    expect(stale(undefined, now)).toBe(true);
+    expect(stale({ at: '2026-10-19T13:30:00Z' }, now)).toBe(false);
+    expect(stale({ at: '2026-10-19T12:30:00Z' }, now)).toBe(true);
+    expect(stale({}, now)).toBe(true);
+  });
+
+  it('gives a borehole a day and a half', () => {
+    expect(stale({ at: '2026-10-18T15:00:00Z', kind: 'ground' }, now)).toBe(false);
+    expect(stale({ at: '2026-10-18T02:00:00Z', kind: 'ground' }, now)).toBe(true);
   });
 });
 

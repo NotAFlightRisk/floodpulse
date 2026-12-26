@@ -23,7 +23,7 @@
   );
   const count = (state: State) => along.filter((stop) => stop.state === state).length;
   const rising = $derived(
-    along.filter(({ gauge }) => gauge.trend === 'rising' && !stale(gauge.at, feed.now)).length
+    along.filter(({ gauge }) => gauge.trend === 'rising' && !stale(gauge, feed.now)).length
   );
   const chips = $derived(
     [

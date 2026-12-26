@@ -54,7 +54,7 @@ const bounds = (points: Position[]) =>
 
 async function main(path: string) {
   const stations = (await items('/id/stations?parameter=level&_view=full&_limit=10000'))
-    .map(toStation)
+    .map((raw) => toStation(raw))
     .filter((s): s is Station => s !== undefined && s.kind !== 'ground');
   const raw = readLinks(path);
   const { links, snaps } = split(raw, snap(raw, stations));

@@ -21,25 +21,21 @@
   import { fetchHistory } from '#lib/history.js';
   import { useFeed } from '#lib/live.svelte.js';
   import { name, official } from '#lib/meta.js';
-  import { neighbours } from '#lib/rivers.js';
+  import { neighbours, reading } from '#lib/rivers.js';
   import type { Point } from '#lib/types.js';
 
   let { data } = $props();
 
   const feed = useFeed();
   const gauge = $derived(feed.live?.gauges.find((g) => g.id === data.gauge.id) ?? data.gauge);
-  const quiet = $derived(stale(gauge.at, feed.now));
+  const quiet = $derived(stale(gauge, feed.now));
   const place = $derived([gauge.river, gauge.town].filter(Boolean).join(', '));
   const where = $derived(
     gauge.kind === 'river'
       ? place || 'River gauge'
       : [`${kindLabel[gauge.kind]} gauge`, place].filter(Boolean).join(', ')
   );
-  const reading = $derived(
-    gauge.value === undefined
-      ? 'no reading'
-      : `${metres(gauge.value)}, ${stateLabel[gauge.state].toLowerCase()}`
-  );
+  const said = $derived(reading(gauge, feed.now));
 
   const lookup = $derived(new Map((feed.live?.gauges ?? data.gauges).map((g) => [g.id, g])));
   const here = $derived(data.river?.stops.find((stop) => stop.id === gauge.id));
@@ -61,10 +57,10 @@
 </script>
 
 <Meta
-  title="{gauge.name}{place ? ` (${place})` : ''}: {reading} | {name}"
-  description="Live {kindLabel[gauge.kind].toLowerCase()} level at {gauge.name}{place
+  title="{gauge.name}{place ? ` (${place})` : ''}: {said} | {name}"
+  description="{kindLabel[gauge.kind]} level at {gauge.name}{place
     ? `, ${place}`
-    : ''}: {reading}. Five days of readings, its normal range and record high, from the Environment Agency."
+    : ''}: {said}. Five days of readings, its normal range and record high, from the Environment Agency."
 />
 
 <article class="gauge">
@@ -91,16 +87,17 @@
       <p class="quiet">
         This gauge hasn't reported for a while, so it might be offline. Treat this as old news.
       </p>
+    {:else}
+      <ul class="chips">
+        <li><Glyph trend="steady" state={gauge.state} />{stateLabel[gauge.state]}</li>
+        <li>
+          <Glyph trend={gauge.trend} state="unknown" />{trendLabel[gauge.trend]}{gauge.change !==
+          undefined
+            ? `, ${signed(gauge.change)} in 3 hours`
+            : ''}
+        </li>
+      </ul>
     {/if}
-    <ul class="chips">
-      <li><Glyph trend="steady" state={gauge.state} />{stateLabel[gauge.state]}</li>
-      <li>
-        <Glyph trend={gauge.trend} state="unknown" />{trendLabel[gauge.trend]}{gauge.change !==
-        undefined
-          ? `, ${signed(gauge.change)} in 3 hours`
-          : ''}
-      </li>
-    </ul>
   {:else}
     <p class="quiet">No reading from this gauge right now.</p>
   {/if}

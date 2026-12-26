@@ -36,9 +36,9 @@ export function ago(iso: string, now = Date.now()) {
   return `${Math.round(hours / 24)} days ago`;
 }
 
-/** A reading over two hours old is the gauge going quiet, not the river standing still */
-export const stale = (iso: string | undefined, now = Date.now()) =>
-  !iso || now - parse(iso) > 2 * 60 * 60_000;
+/** Whether a gauge has gone quiet. Boreholes only report once or twice a day */
+export const stale = ({ at, kind }: { at?: string; kind?: Kind }, now = Date.now()) =>
+  !at || now - parse(at) > (kind === 'ground' ? 36 : 2) * 60 * 60_000;
 
 export const datum = (unit: string) =>
   ({
