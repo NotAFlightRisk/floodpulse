@@ -18,11 +18,10 @@
     stateLabel,
     trendLabel
   } from '#lib/format.js';
-  import { fetchHistory } from '#lib/history.js';
+  import { History } from '#lib/history.svelte.js';
   import { useFeed } from '#lib/live.svelte.js';
   import { name, official } from '#lib/meta.js';
   import { neighbours, reading } from '#lib/rivers.js';
-  import type { Point } from '#lib/types.js';
 
   let { data } = $props();
 
@@ -40,20 +39,7 @@
   const lookup = $derived(new Map((feed.live?.gauges ?? data.gauges).map((g) => [g.id, g])));
   const here = $derived(data.river?.stops.find((stop) => stop.id === gauge.id));
   const near = $derived(data.river ? neighbours(data.river.stops, gauge.id) : {});
-
-  const measure = $derived(gauge.measure);
-  let history = $state.raw<Point[]>();
-  let failed = $state(false);
-
-  $effect(() => {
-    const quit = new AbortController();
-    history = undefined;
-    failed = false;
-    fetchHistory(measure, quit.signal)
-      .then((points) => (history = points))
-      .catch(() => !quit.signal.aborted && (failed = true));
-    return () => quit.abort();
-  });
+  const history = new History(() => gauge);
 </script>
 
 <Meta
@@ -106,11 +92,11 @@
 
   <section>
     <h2 class="carved rule">Last five days</h2>
-    {#if history?.length}
-      <Hydrograph points={history} {gauge} />
+    {#if history.points?.length}
+      <Hydrograph points={history.points} {gauge} />
     {:else}
       <p class="wait">
-        {failed || history
+        {history.failed || history.points
           ? "Couldn't get this gauge's history from the EA."
           : 'Fetching readings...'}
       </p>

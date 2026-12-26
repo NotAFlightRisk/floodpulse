@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hourly, total } from '../../src/lib/rain.ts';
+import { believable, hourly, total } from '../../src/lib/rain.ts';
 import type { Point } from '../../src/lib/types.ts';
 
 const now = Date.parse('2026-10-19T10:40:00Z');
@@ -32,5 +32,25 @@ describe('total', () => {
     ];
     expect(total(points, now, 60)).toBe(0.5);
     expect(total(points, now, 120)).toBe(1.5);
+  });
+
+  it("counts a late gauge's last hour back from its newest reading", () => {
+    const points: Point[] = [
+      [at('2026-10-19T08:50:00Z'), 2],
+      [at('2026-10-19T09:50:00Z'), 0.1]
+    ];
+    expect(total(points, now, 60)).toBe(0.1);
+  });
+
+  it("doesn't pass off days-old rain as the last hour", () => {
+    expect(total([[at('2026-10-17T10:00:00Z'), 4]], now, 60)).toBe(0);
+  });
+});
+
+describe('believable', () => {
+  it("doesn't fall for 20 km of rain, or for less than none", () => {
+    expect(believable(20_000_000)).toBe(false);
+    expect(believable(-0.2)).toBe(false);
+    expect(believable(14.8)).toBe(true);
   });
 });
