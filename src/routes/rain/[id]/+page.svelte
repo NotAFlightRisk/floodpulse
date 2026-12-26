@@ -1,32 +1,19 @@
 <script lang="ts">
   import Meta from '#lib/components/Meta.svelte';
-  import { ago, clock, millimetres, span } from '#lib/format.js';
-  import { fetchHistory } from '#lib/history.js';
+  import { ago, clock, millimetres, span, stale } from '#lib/format.js';
+  import { History } from '#lib/history.svelte.js';
   import { useFeed } from '#lib/live.svelte.js';
   import { name } from '#lib/meta.js';
   import { hourly, total } from '#lib/rain.js';
-  import type { Point } from '#lib/types.js';
 
   let { data } = $props();
 
   const feed = useFeed();
   const gauge = $derived(feed.live?.rain.find((r) => r.id === data.gauge.id) ?? data.gauge);
-  const measure = $derived(gauge.measure);
-  let history = $state.raw<Point[]>();
-  let failed = $state(false);
+  const history = new History(() => gauge);
 
-  $effect(() => {
-    const quit = new AbortController();
-    history = undefined;
-    failed = false;
-    fetchHistory(measure, quit.signal)
-      .then((points) => (history = points))
-      .catch(() => !quit.signal.aborted && (failed = true));
-    return () => quit.abort();
-  });
-
-  const hours = $derived(history ? hourly(history, feed.now) : []);
-  const sum = (minutes: number) => total(history ?? [], feed.now, minutes);
+  const hours = $derived(history.points ? hourly(history.points, feed.now) : []);
+  const sum = (minutes: number) => total(history.points ?? [], feed.now, minutes);
   const tallest = $derived(Math.max(1, ...hours.map((hour) => hour.mm)));
 </script>
 
@@ -43,10 +30,17 @@
       <strong>{millimetres(gauge.mm)}</strong>
       <span>in the {span(gauge.minutes)} to {clock(gauge.at)} ({ago(gauge.at, feed.now)})</span>
     </p>
+    {#if stale(gauge, feed.now)}
+      <p class="quiet">
+        This gauge hasn't reported for a while, so it might be offline. Treat this as old news.
+      </p>
+    {/if}
+  {:else}
+    <p class="quiet">No reading from this gauge right now.</p>
   {/if}
   <section>
     <h2 class="carved rule">Last 24 hours</h2>
-    {#if history}
+    {#if history.points}
       <svg
         viewBox="0 0 {hours.length * 12} 80"
         role="img"
@@ -72,7 +66,7 @@
       <p class="note">Missing readings count as nothing, so these are the least it rained.</p>
     {:else}
       <p class="note">
-        {failed ? "Couldn't get this gauge's history from the EA." : 'Fetching readings...'}
+        {history.failed ? "Couldn't get this gauge's history from the EA." : 'Fetching readings...'}
       </p>
     {/if}
   </section>
@@ -109,6 +103,14 @@
       font-size: 0.875rem;
       color: var(--ink-soft);
     }
+  }
+
+  .quiet {
+    padding: var(--space-2) var(--space-3);
+    font-size: 0.875rem;
+    color: var(--ink-soft);
+    background: var(--stone-sunk);
+    border-radius: var(--radius);
   }
 
   section {

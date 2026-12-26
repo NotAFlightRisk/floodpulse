@@ -1,5 +1,6 @@
 import type { Live, RainStation, Station, Summary } from '#lib/types.js';
 import { items, toAreas, toRainStation, toReadings, toStation, toWarning } from './ea.ts';
+import { believable } from '#lib/rain.js';
 import { summarise } from '#lib/summary.js';
 import { readGauges, type Trail } from './levels.ts';
 import { report } from './report.ts';
@@ -22,7 +23,7 @@ const QUIET = 5 * 60_000;
 const age = (iso?: string) => (iso ? Date.now() - Date.parse(iso) : Infinity);
 const defined = <T>(value: T | undefined): value is T => value !== undefined;
 const renamed = (reading?: { value: number; at: string }) =>
-  reading && { mm: reading.value, at: reading.at };
+  reading && believable(reading.value) ? { mm: reading.value, at: reading.at } : undefined;
 
 type Readings = ReturnType<typeof toReadings>;
 
