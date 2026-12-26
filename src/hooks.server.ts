@@ -11,7 +11,7 @@ export const init: ServerInit = () => {
   if (env.STORE || building) return;
   const tick = () => refresh().catch((err) => report(err));
   tick();
-  setInterval(tick, EVERY);
+  setInterval(tick, EVERY).unref();
 };
 
 export const handleError: HandleServerError = ({ kind, error, event }) => {

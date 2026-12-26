@@ -35,8 +35,9 @@ const sent = new Map<string, number>();
 /** Sends one error straight to Bugsink, as the Sentry SDK would nearly double the Worker */
 export async function report(error: unknown, event?: RequestEvent) {
   const key = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
-  if (!dsn || Date.now() - (sent.get(key) ?? 0) < QUIET) return;
+  if (Date.now() - (sent.get(key) ?? 0) < QUIET) return;
   sent.set(key, Date.now());
+  if (!dsn) return console.error(error);
   const { origin, pathname, username } = new URL(dsn);
   const body = {
     platform: 'javascript',

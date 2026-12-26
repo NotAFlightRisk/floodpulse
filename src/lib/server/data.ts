@@ -14,7 +14,7 @@ let memo: Live | undefined;
 export async function summary() {
   let found = await readJson<Summary>('summary');
   if (!found) {
-    await refresh();
+    await refresh().catch((err) => report(err));
     found = await readJson<Summary>('summary');
   } else if (Date.now() - Date.parse(found.fetchedAt) > OVERDUE) {
     waitUntil(refresh().catch((err) => report(err)));
