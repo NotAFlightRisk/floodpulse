@@ -9,8 +9,8 @@ export async function GET({ params, request }) {
   return cachedFetch(request, 86_400, async () => {
     const res = await fetch(`${EA}/id/floodAreas/${params.code}/polygon`, {
       signal: AbortSignal.timeout(30_000)
-    });
-    if (!res.ok) error(res.status === 404 ? 404 : 502, 'No outline for that area');
+    }).catch(() => undefined);
+    if (!res?.ok) error(res?.status === 404 ? 404 : 502, 'No outline for that area');
     return new Response(res.body, { headers: { 'content-type': 'application/geo+json' } });
   });
 }

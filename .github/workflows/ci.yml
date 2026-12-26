@@ -63,7 +63,7 @@ jobs:
         run: |
           docker run -d --name ci -p 3000:3000 floodpulse:ci
           for i in $(seq 1 30); do
-            if curl -fsS http://127.0.0.1:3000/ > /dev/null; then
+            if curl -fsS http://127.0.0.1:3000/robots.txt > /dev/null; then
               echo "up after ${i}s"
               # 503 is the Environment Agency having a moment, anything else is ours
               code=$(curl -s -o /dev/null -w '%{http_code}' -m 60 http://127.0.0.1:3000/api/live)
