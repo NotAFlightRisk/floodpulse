@@ -14,7 +14,7 @@
   import { onMount, untrack } from 'svelte';
   import { MediaQuery } from 'svelte/reactivity';
   import { goto } from '$app/navigation';
-  import { metres, millimetres, severityLabel, span, stale, stateLabel } from '#lib/format.js';
+  import { millimetres, severityLabel, span, stale } from '#lib/format.js';
   import { gauge, plaque, RATIO, SEVERITIES, STATES, streaks, TRENDS } from '#lib/map/icons.js';
   import {
     FLOW_FROM,
@@ -27,7 +27,7 @@
     WHOLE
   } from '#lib/map/network.js';
   import { basemap, PAINT, palette, resolve } from '#lib/map/style.js';
-  import { current, position, riverNames } from '#lib/rivers.js';
+  import { position, reading, riverNames } from '#lib/rivers.js';
   import type { Spotlight } from '#lib/spotlight.svelte.js';
   import type { Theme } from '#lib/theme.svelte.js';
   import type { Gauge, Live, Picked, River, Shown, State } from '#lib/types.js';
@@ -66,7 +66,7 @@
   const outlines = new globalThis.Map<string, Promise<Feature[]>>();
   const byId = $derived(new globalThis.Map(live?.gauges.map((g) => [g.id, g])));
   const rising = $derived(
-    live?.gauges.filter((g) => g.trend === 'rising' && !stale(g.at)).map((g) => g.id) ?? []
+    live?.gauges.filter((g) => g.trend === 'rising' && !stale(g)).map((g) => g.id) ?? []
   );
 
   const point = (lon: number, lat: number) => ({ type: 'Point' as const, coordinates: [lon, lat] });
@@ -85,7 +85,7 @@
     collection(
       data.gauges.map((g) => {
         // a gauge that's gone quiet gets drawn as one, whatever it said last
-        const [state, trend] = stale(g.at) ? ['unknown', 'unknown'] : [g.state, g.trend];
+        const [state, trend] = stale(g) ? ['unknown', 'unknown'] : [g.state, g.trend];
         return {
           type: 'Feature' as const,
           geometry: point(g.lon, g.lat),
@@ -102,7 +102,7 @@
   const rain = (data: Live) =>
     collection(
       data.rain
-        .filter((r) => r.mm !== undefined && !stale(r.at))
+        .filter((r) => r.mm !== undefined && !stale(r))
         .map((r) => {
           // drawn as a quarter-hour's worth, so an hourly gauge doesn't look four times as wet
           const mm = (r.mm! * 15) / (r.minutes ?? 15);
@@ -387,11 +387,6 @@
       }
     });
   }
-
-  const reading = (g: Gauge) =>
-    g.value === undefined || stale(g.at)
-      ? 'no recent reading'
-      : `${metres(g.value)}, ${stateLabel[current(g)].toLowerCase()}`;
 
   /** A heading and a line for whatever's under the pointer */
   function describe({ layer, properties: p }: MapGeoJSONFeature): [string, string] | undefined {

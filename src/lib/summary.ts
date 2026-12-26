@@ -7,7 +7,7 @@ const RISERS = 8;
 export function summarise({ fetchedAt, gauges, warnings }: Live): Summary {
   const now = Date.parse(fetchedAt);
   const rivers = gauges.filter(
-    (gauge) => gauge.kind === 'river' && gauge.value !== undefined && !stale(gauge.at, now)
+    (gauge) => gauge.kind === 'river' && gauge.value !== undefined && !stale(gauge, now)
   );
   const count = (test: (gauge: Gauge) => boolean) => rivers.filter(test).length;
   return {

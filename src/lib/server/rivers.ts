@@ -58,7 +58,7 @@ export const riverNames = (): RiverName[] =>
 export function busiest(gauges: Gauge[], count = 6) {
   const byId = new Map(gauges.map((gauge) => [gauge.id, gauge]));
   const scored = entries.map((entry, index) => {
-    const live = entry.gauges.map(([id]) => byId.get(id)).filter((g) => g && !stale(g.at));
+    const live = entry.gauges.map(([id]) => byId.get(id)).filter((g) => g && !stale(g));
     return {
       index,
       high: live.filter((g) => g!.state === 'high').length,

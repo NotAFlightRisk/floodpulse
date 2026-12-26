@@ -14,7 +14,7 @@ interface Catalogue {
 }
 
 // bump when what goes in the catalogue changes, so a stored one gets rebuilt
-const VERSION = 2;
+const VERSION = 3;
 const DAY = 24 * 60 * 60_000;
 // the EA updates every 15 minutes, so anything sooner is just asking twice
 const QUIET = 5 * 60_000;
@@ -24,7 +24,9 @@ const defined = <T>(value: T | undefined): value is T => value !== undefined;
 const renamed = (reading?: { value: number; at: string }) =>
   reading && { mm: reading.value, at: reading.at };
 
-async function buildCatalogue(): Promise<Catalogue> {
+type Readings = ReturnType<typeof toReadings>;
+
+async function buildCatalogue(latest: Readings): Promise<Catalogue> {
   const [levels, rain, areas] = await Promise.all([
     items('/id/stations?parameter=level&_view=full&_limit=10000'),
     items('/id/stations?parameter=rainfall&_limit=10000'),
@@ -33,18 +35,18 @@ async function buildCatalogue(): Promise<Catalogue> {
   return {
     version: VERSION,
     builtAt: new Date().toISOString(),
-    stations: levels.map(toStation).filter(defined),
+    stations: levels.map((raw) => toStation(raw, latest)).filter(defined),
     rain: rain.map(toRainStation).filter(defined),
     areas: toAreas(areas)
   };
 }
 
 // stations barely change, so a day-old list beats no list when the EA is down
-async function catalogue() {
+async function catalogue(latest: Readings) {
   const known = await readJson<Catalogue>('catalogue');
   if (known?.version === VERSION && age(known.builtAt) < DAY) return known;
   try {
-    const fresh = await buildCatalogue();
+    const fresh = await buildCatalogue(latest);
     await write('catalogue', fresh);
     return fresh;
   } catch (err) {
@@ -57,13 +59,13 @@ async function catalogue() {
 async function update() {
   const summary = await readJson<Summary>('summary');
   if (age(summary?.fetchedAt) < QUIET) return;
-  const { stations, rain, areas } = await catalogue();
   const [readings, floods, trail] = await Promise.all([
     items('/data/readings?latest'),
     items('/id/floods').catch((err) => report(err).then(() => undefined)),
     readJson<Trail>('trail')
   ]);
   const latest = toReadings(readings);
+  const { stations, rain, areas } = await catalogue(latest);
   const read = readGauges(stations, latest, trail ?? {});
   // the last warnings we had beat none at all, and the levels shouldn't wait on them
   const warnings = floods

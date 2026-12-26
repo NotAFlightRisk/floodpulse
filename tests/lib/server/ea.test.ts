@@ -67,6 +67,39 @@ describe('toStation', () => {
     expect(toStation({ ...raw, riverName: 'North Sea' })?.kind).toBe('tidal');
   });
 
+  describe('with two measures for one level', () => {
+    const [dead, live] = [measure('Stage', 'mAOD'), measure('Stage', 'mASD')];
+    const latest = (value: number) =>
+      toReadings([
+        { measure: dead['@id'], dateTime: '2026-11-04T09:00:00Z', value: 5.33 },
+        { measure: live['@id'], dateTime: '2026-12-25T15:00:00Z', value }
+      ]);
+
+    it('follows the one that still gets readings, whichever comes first', () => {
+      for (const measures of [
+        [dead, live],
+        [live, dead]
+      ])
+        expect(toStation({ ...raw, measures }, latest(0.3))).toMatchObject({
+          measure: 'S1-level-stage-i-15_min-mASD',
+          unit: 'mASD',
+          low: 0.068
+        });
+    });
+
+    it("drops the range and record when they're for the other one", () => {
+      const stageScale = {
+        typicalRangeLow: 34.69,
+        typicalRangeHigh: 35.38,
+        maxOnRecord: { dateTime: '2014-02-15T15:45:00', value: 36.2 }
+      };
+      const station = toStation({ ...raw, measures: [dead, live], stageScale }, latest(0.49));
+      expect(station?.low).toBeUndefined();
+      expect(station?.high).toBeUndefined();
+      expect(station?.record).toBeUndefined();
+    });
+  });
+
   it('ignores a scale that is only a link, and a range that runs backwards', () => {
     expect(
       toStation({ ...raw, stageScale: `${base}/stations/S1/stageScale` })?.low

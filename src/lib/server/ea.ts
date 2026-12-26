@@ -46,6 +46,22 @@ const mark = (raw: unknown): Mark | undefined => {
   return value === undefined || !date ? undefined : { value, date };
 };
 
+/** A gauge's normal range and records, unless they're for its other measure */
+function toScale(raw: unknown, value?: number): Partial<Station> {
+  const scale = (typeof raw === 'object' ? raw : {}) as Raw;
+  const low = num(scale.typicalRangeLow);
+  const high = num(scale.typicalRangeHigh);
+  const ranged = low !== undefined && high !== undefined && high > low;
+  // rivers run low, but not by more than their whole range
+  if (ranged && value !== undefined && low - value > high - low) return {};
+  return {
+    low: ranged ? low : undefined,
+    high: ranged ? high : undefined,
+    record: mark(scale.maxOnRecord),
+    recent: mark(scale.highestRecent)
+  };
+}
+
 // most boreholes only come with a 1 km grid square, so that'll have to do
 const place = (raw: Raw) => {
   const [lat, lon] = [num(raw.lat), num(raw.long)];
@@ -53,18 +69,23 @@ const place = (raw: Raw) => {
   return lat !== undefined && lon !== undefined ? [lat, lon] : grid ? fromGrid(grid) : undefined;
 };
 
-export function toStation(raw: Raw): Station | undefined {
+export function toStation(
+  raw: Raw,
+  latest: ReturnType<typeof toReadings> = new Map()
+): Station | undefined {
   const id = text(raw.notation);
   const [lat, lon] = place(raw) ?? [];
   if (!id || lat === undefined || lon === undefined || tail(raw.status) === 'statusClosed') return;
   const measures = list(raw.measures).filter((m) => METRES.test(text(m.unitName) ?? ''));
+  const reading = (m: Raw) => latest.get(tail(m['@id']));
+  const seen = (m: Raw) => Date.parse(reading(m)?.at ?? '') || 0;
   for (const [qualifier, kind, scaleKey] of QUALIFIERS) {
-    const measure = measures.find((m) => text(m.qualifier) === qualifier);
+    // plenty list a dead measure next to the one that still gets readings
+    const found = measures
+      .filter((m) => text(m.qualifier) === qualifier)
+      .sort((a, b) => seen(b) - seen(a));
+    const [measure] = found;
     if (!measure) continue;
-    const scale = (typeof raw[scaleKey] === 'object' ? raw[scaleKey] : {}) as Raw;
-    const low = num(scale.typicalRangeLow);
-    const high = num(scale.typicalRangeHigh);
-    const ranged = low !== undefined && high !== undefined && high > low;
     const river = text(raw.riverName);
     return {
       id,
@@ -77,10 +98,7 @@ export function toStation(raw: Raw): Station | undefined {
       measure: tail(measure['@id']),
       unit: text(measure.unitName)!,
       rloi: text(raw.RLOIid),
-      low: ranged ? low : undefined,
-      high: ranged ? high : undefined,
-      record: mark(scale.maxOnRecord),
-      recent: mark(scale.highestRecent)
+      ...toScale(raw[scaleKey], found.length > 1 ? reading(measure)?.value : undefined)
     };
   }
 }
