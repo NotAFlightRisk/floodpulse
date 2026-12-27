@@ -1,4 +1,5 @@
 import { waitUntil } from 'cloudflare:workers';
+import tides from '#lib/data/tidal.json';
 import type { Live, RainStation, Station, Summary } from '#lib/types.js';
 import { items, toAreas, toRainStation, toReadings, toStation, toWarning } from './ea.ts';
 import { believable } from '#lib/rain.js';
@@ -16,13 +17,14 @@ interface Catalogue {
 }
 
 // bump when what goes in the catalogue changes, so a stored one gets rebuilt
-const VERSION = 3;
+const VERSION = 4;
 const DAY = 24 * 60 * 60_000;
 // the EA updates every 15 minutes, so anything sooner is just asking twice
 const QUIET = 5 * 60_000;
 // longer than its fetches can take, so one this old must have been cut off
 const STUCK = 2 * 60_000;
 
+const tidal = new Set(tides);
 const age = (iso?: string) => (iso ? Date.now() - Date.parse(iso) : Infinity);
 const defined = <T>(value: T | undefined): value is T => value !== undefined;
 const renamed = (reading?: { value: number; at: string }) =>
@@ -39,7 +41,10 @@ async function buildCatalogue(latest: Readings): Promise<Catalogue> {
   return {
     version: VERSION,
     builtAt: new Date().toISOString(),
-    stations: levels.map((raw) => toStation(raw, latest)).filter(defined),
+    stations: levels
+      .map((raw) => toStation(raw, latest))
+      .filter(defined)
+      .map((station) => (tidal.has(station.id) ? { ...station, tidal: true } : station)),
     rain: rain.map(toRainStation).filter(defined),
     areas: toAreas(areas)
   };

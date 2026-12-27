@@ -82,7 +82,7 @@ npm run dev
 
 The dev server is then on [localhost:5173](http://localhost:5173), and the first page load waits while it fetches every station from the EA. The other scripts you'll want are `npm run check` (types), `npm test` and `npm run format`.
 
-The river network is built ahead of time from [OS Open Rivers](https://osdatahub.os.uk/downloads/open/OpenRivers), and the tiles and river list it makes are checked in, so you only need this when the OS puts out a new one. Grab the GeoPackage, unzip it, and run `npm run rivers -- path/to/oprvrs_gb.gpkg`.
+The river network is built ahead of time from [OS Open Rivers](https://osdatahub.os.uk/downloads/open/OpenRivers), and the tiles and river list it makes are checked in, so you only need this when the OS puts out a new one. Grab the GeoPackage, unzip it, and run `npm run rivers -- path/to/oprvrs_gb.gpkg`. The list of gauges that the tide moves is checked in too, and `npm run tides` works it out again from the last week of readings.
 
 Browsers only ever talk to us, never to the EA directly. The server grabs the latest readings every 15 minutes, keeps the last four hours of each gauge to work out which way it's going, and caches each gauge's five-day history for five minutes.
 

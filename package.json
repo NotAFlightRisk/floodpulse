@@ -22,7 +22,8 @@
     "test": "vitest run",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "rivers": "node scripts/rivers/build.ts"
+    "rivers": "node scripts/rivers/build.ts",
+    "tides": "node scripts/tides/build.ts"
   },
   "imports": {
     "#lib/*": "./src/lib/*"

@@ -64,7 +64,7 @@ export function busiest(gauges: Gauge[], count = 6) {
     return {
       index,
       high: live.filter((g) => g!.state === 'high').length,
-      rising: live.filter((g) => g!.trend === 'rising').length
+      rising: live.filter((g) => g!.trend === 'rising' && !g!.tidal).length
     };
   });
   return scored

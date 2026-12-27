@@ -21,8 +21,10 @@ export const metres = (value: number) => `${value.toFixed(2)} m`;
 /** A river's length, which is only kept to the nearest 0.1 km */
 export const distance = (km: number) => (km ? `${km} km` : 'under 100 m');
 export const plural = (count: number, noun: string) => `${count} ${noun}${count === 1 ? '' : 's'}`;
-export const signed = (value: number) =>
-  `${value > 0 ? '+' : value < 0 ? '-' : ''}${metres(Math.abs(value))}`;
+export const signed = (value: number) => {
+  const size = metres(Math.abs(value));
+  return size === metres(0) ? size : `${value > 0 ? '+' : '-'}${size}`;
+};
 export const millimetres = (value: number) => `${value.toFixed(1)} mm`;
 export const span = (minutes = 15) => (minutes === 60 ? 'hour' : `${minutes} minutes`);
 export const date = (iso: string) => dates.format(parse(iso));
@@ -42,6 +44,9 @@ export function ago(iso: string, now = Date.now()) {
 /** Whether a gauge has gone quiet. Boreholes only report once or twice a day */
 export const stale = ({ at, kind }: { at?: string; kind?: Kind }, now = Date.now()) =>
   !at || now - parse(at) > (kind === 'ground' ? 36 : 2) * 60 * 60_000;
+
+/** Whether a gauge measures down to the water, so a bigger number is a lower level */
+export const downwards = (unit: string) => unit === 'mBDAT';
 
 export const datum = (unit: string) =>
   ({

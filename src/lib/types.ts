@@ -17,6 +17,8 @@ export interface Station {
   lat: number;
   lon: number;
   kind: Kind;
+  /** On a river, but it goes up and down with the tide */
+  tidal?: boolean;
   measure: string;
   unit: string;
   rloi?: string;
