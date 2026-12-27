@@ -23,7 +23,7 @@
 />
 
 <article class="rain">
-  <a class="back" href="/">All rivers</a>
+  <a class="back" href="/rivers">All rivers</a>
   <h1>Rain gauge {gauge.id}</h1>
   {#if gauge.mm !== undefined && gauge.at}
     <p class="reading">
@@ -78,17 +78,6 @@
     gap: var(--space-4);
   }
 
-  .back {
-    justify-self: start;
-    font-size: 0.875rem;
-    color: var(--ink-soft);
-  }
-
-  h1 {
-    font-size: 1.75rem;
-    font-weight: 750;
-  }
-
   .reading {
     display: grid;
 
@@ -116,11 +105,6 @@
   section {
     display: grid;
     gap: var(--space-3);
-  }
-
-  h2 {
-    font-size: 0.75rem;
-    color: var(--ink-soft);
   }
 
   svg {

@@ -99,6 +99,16 @@ h3 {
   text-wrap: balance;
 }
 
+h1 {
+  font-size: 1.75rem;
+  font-weight: 750;
+}
+
+h2 {
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+}
+
 p {
   text-wrap: pretty;
 }
@@ -147,5 +157,52 @@ input {
     content: '';
     flex: 1;
     border-top: 1px solid var(--incise);
+  }
+}
+
+.back {
+  justify-self: start;
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+/* rows of links, with a line cut between them */
+.list {
+  display: grid;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--incise);
+
+  li {
+    border-bottom: 1px solid var(--incise);
+  }
+
+  a {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: var(--tap);
+    padding: var(--space-2) 0;
+    text-decoration: none;
+
+    &:hover strong {
+      text-decoration: underline;
+    }
+  }
+
+  span {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+  }
+
+  small {
+    font-size: 0.8125rem;
+    color: var(--ink-soft);
+  }
+
+  b {
+    font-weight: 750;
+    color: var(--water);
   }
 }

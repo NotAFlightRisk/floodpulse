@@ -2,7 +2,7 @@
   import { goto } from '$app/navigation';
   import { kindLabel, plural } from '#lib/format.js';
   import type { Feed } from '#lib/live.svelte.js';
-  import { riverNames } from '#lib/rivers.js';
+  import { bare, riverNames } from '#lib/rivers.js';
   import { find, index, plain } from '#lib/search.js';
   import type { RiverName } from '#lib/types.js';
 
@@ -24,7 +24,7 @@
   const byRiver = $derived(
     index(
       rivers.filter((river) => river.gauges).sort((a, b) => b.gauges - a.gauges),
-      ({ name }) => [name.replace(/^(River|Afon) /, ''), name]
+      ({ name }) => [bare(name), name]
     )
   );
   const byGauge = $derived(
@@ -37,7 +37,7 @@
       .map((river) => ({
         href: `/river/${river.slug}`,
         title: river.name,
-        meta: [`River, ${plural(river.gauges, 'gauge')}`, river.into && `into the ${river.into}`]
+        meta: [`River, ${plural(river.gauges, 'gauge')}`, river.where]
       }));
     const gauges = find(byGauge, query)
       .slice(0, MOST - found.length)

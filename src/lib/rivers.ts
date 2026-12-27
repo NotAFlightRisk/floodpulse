@@ -30,6 +30,9 @@ export function neighbours(stops: Stop[], id: string) {
   };
 }
 
+/** A river's name as you'd look it up, so the River Avon goes under A */
+export const bare = (name: string) => name.replace(/^(River|Afon|The) /, '');
+
 let names: Promise<RiverName[]> | undefined;
 
 /** Every river's name and page, fetched once and only when something needs it */

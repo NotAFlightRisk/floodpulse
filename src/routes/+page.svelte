@@ -109,7 +109,10 @@
         </li>
       {/each}
     </ul>
-    <p class="note">The ones running highest first, then the longest. Search finds the rest.</p>
+    <p class="note">
+      The ones running highest first, then the longest. Or see <a href="/rivers">all the rivers</a>,
+      A to Z.
+    </p>
   </section>
 
   <section aria-labelledby="reading">
@@ -127,11 +130,6 @@
   section {
     display: grid;
     gap: var(--space-3);
-  }
-
-  h2 {
-    font-size: 0.75rem;
-    color: var(--ink-soft);
   }
 
   p {
@@ -171,48 +169,8 @@
     font-size: 0.8125rem;
   }
 
-  .list {
-    display: grid;
-    padding: 0;
-    list-style: none;
-    border-top: 1px solid var(--incise);
-
-    li {
-      border-bottom: 1px solid var(--incise);
-    }
-
-    a {
-      display: flex;
-      align-items: center;
-      gap: var(--space-3);
-      min-height: var(--tap);
-      padding: var(--space-2) 0;
-      text-decoration: none;
-
-      &:hover strong {
-        text-decoration: underline;
-      }
-    }
-
-    span {
-      display: grid;
-      flex: 1;
-      min-width: 0;
-    }
-
-    .shape {
-      flex: none;
-      width: 132px;
-    }
-
-    small {
-      font-size: 0.8125rem;
-      color: var(--ink-soft);
-    }
-
-    b {
-      font-weight: 750;
-      color: var(--water);
-    }
+  .shape {
+    flex: none;
+    width: 132px;
   }
 </style>

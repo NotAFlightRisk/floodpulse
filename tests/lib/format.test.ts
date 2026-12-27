@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ago, date, signed, stale } from '../../src/lib/format.ts';
+import { ago, date, signed, stale, the } from '../../src/lib/format.ts';
 
 const now = Date.parse('2026-10-19T15:00:00Z');
 
@@ -36,5 +36,12 @@ describe('signed', () => {
     expect(signed(-0.04)).toBe('-0.04 m');
     expect(signed(0)).toBe('0.00 m');
     expect(signed(-0.004)).toBe('0.00 m');
+  });
+});
+
+describe('the', () => {
+  it("doesn't say it twice", () => {
+    expect(the('River Thames')).toBe('the River Thames');
+    expect(the('The Bourne')).toBe('the Bourne');
   });
 });

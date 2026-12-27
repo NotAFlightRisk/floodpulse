@@ -25,7 +25,7 @@
 />
 
 <article class="warning">
-  <a class="back" href="/">All rivers</a>
+  <a class="back" href="/">All warnings</a>
   <h1>{warning.label}</h1>
   <p class="severity">
     {#if !lifted}<Plaque severity={warning.severity} />{/if}<span class="carved">{status}</span>
@@ -55,12 +55,6 @@
     gap: var(--space-4);
   }
 
-  .back {
-    justify-self: start;
-    font-size: 0.875rem;
-    color: var(--ink-soft);
-  }
-
   .severity {
     display: flex;
     align-items: center;
@@ -70,7 +64,6 @@
 
   h1 {
     font-size: 1.5rem;
-    font-weight: 750;
   }
 
   .where,
