@@ -9,14 +9,16 @@
   let { data } = $props();
 
   const feed = useFeed();
-  const warning = $derived(
-    feed.live?.warnings.find((w) => w.id === data.warning.id) ?? data.warning
-  );
+  const current = $derived(feed.live?.warnings.find((w) => w.id === data.warning.id));
+  const warning = $derived(current ?? data.warning);
+  // the live copy can be older than the page, so a new warning might not be in it yet
+  const lifted = $derived(!current && !!feed.live && feed.live.fetchedAt >= data.fetchedAt);
+  const status = $derived(lifted ? 'No longer in force' : severityLabel[warning.severity]);
   const since = $derived(warning.changed ?? warning.raised);
 </script>
 
 <Meta
-  title="{severityLabel[warning.severity]}: {warning.label} | {name}"
+  title="{status}: {warning.label} | {name}"
   description="{severityLabel[
     warning.severity
   ]} in force for {warning.label}, from the Environment Agency."
@@ -26,21 +28,25 @@
   <a class="back" href="/">All rivers</a>
   <h1>{warning.label}</h1>
   <p class="severity">
-    <Plaque severity={warning.severity} /><span class="carved">
-      {severityLabel[warning.severity]}
-    </span>
+    {#if !lifted}<Plaque severity={warning.severity} />{/if}<span class="carved">{status}</span>
   </p>
   <p class="where">{[warning.water, warning.county, warning.area].filter(Boolean).join(' · ')}</p>
-  <p class="when">In force since {clock(since)} on {date(since)} ({ago(since, feed.now)})</p>
-  {#if warning.message}<p class="message">{warning.message}</p>{/if}
+  {#if lifted}
+    <p class="when">The Environment Agency has lifted this warning.</p>
+  {:else}
+    <p class="when">In force since {clock(since)} on {date(since)} ({ago(since, feed.now)})</p>
+    {#if warning.message}<p class="message">{warning.message}</p>{/if}
+  {/if}
   <p class="links">
     <ExternalLink href="{official}/target-area/{warning.id}">
       This warning on Check for flooding
     </ExternalLink>
   </p>
-  <p class="note">
-    The outline on the map is the area this warning covers, not where the water actually is.
-  </p>
+  {#if !lifted}
+    <p class="note">
+      The outline on the map is the area this warning covers, not where the water actually is.
+    </p>
+  {/if}
 </article>
 
 <style>
