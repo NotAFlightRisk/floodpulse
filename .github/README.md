@@ -23,7 +23,7 @@
 
 A live map of England's rivers, coloured by the Environment Agency gauges watching them. Each stretch takes its colour from where its gauge's level sits against that gauge's own normal range, so a big river and a tiny brook compare fairly, and stretches that are rising get dashes walking downstream. Official flood warnings and alerts go on top, with the areas they cover, and you can switch on the tidal, groundwater and rain gauges too.
 
-Pick a river and it lights up from source to sea, with every gauge along it on one chart. Pick a gauge (or search for your river or town) and you get its level on a carved scale beside its record and recent highs, the last five days of readings, and the next gauges up and down the river. It refreshes itself every 15 minutes, which is as often as the EA updates.
+Pick a river and it lights up from source to sea, with every gauge along it on one chart. Pick a gauge (or search for your river or town) and you get its level on a carved scale beside its record high, the last five days of readings, and the next gauges up and down the river. It refreshes itself every 15 minutes, which is as often as the EA updates.
 
 It's not an official service, so for anything that matters use [Check for flooding](https://check-for-flooding.service.gov.uk/).
 

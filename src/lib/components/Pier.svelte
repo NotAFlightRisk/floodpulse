@@ -8,13 +8,7 @@
   const TOP = 14;
   const FOOT = 14;
 
-  const marks = $derived(
-    [
-      gauge.record && { label: 'Record', ...gauge.record },
-      gauge.recent &&
-        gauge.recent.value !== gauge.record?.value && { label: 'Highest recent', ...gauge.recent }
-    ].filter((mark) => !!mark)
-  );
+  const marks = $derived(gauge.record ? [{ label: 'Record', ...gauge.record }] : []);
 
   // the pier runs from just under the lowest thing worth showing to just over the highest
   const scale = $derived.by(() => {

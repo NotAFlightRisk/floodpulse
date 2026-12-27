@@ -23,7 +23,6 @@ export interface Station {
   low?: number;
   high?: number;
   record?: Mark;
-  recent?: Mark;
 }
 
 export interface Gauge extends Station {

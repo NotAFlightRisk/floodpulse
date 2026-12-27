@@ -12,7 +12,9 @@
   const BOTTOM = 22;
   const DAY = 24 * 60;
 
-  let hovered = $state<Point>();
+  let picked = $state<number>();
+  const index = $derived(points.findIndex(([at]) => at === picked));
+  const shown = $derived<Point | undefined>(points[index]);
 
   // zoomed to the readings, so a few centimetres of movement still shows
   const span = $derived.by(() => {
@@ -53,16 +55,40 @@
 
   const clamp = (value: number) => Math.min(Math.max(y(value), TOP), H - BOTTOM);
 
-  function onpointermove(event: PointerEvent) {
+  function point(event: PointerEvent) {
     const box = (event.currentTarget as SVGElement).getBoundingClientRect();
     const at =
       span.start +
       ((((event.clientX - box.left) / box.width) * W - LEFT) / (W - LEFT - RIGHT)) *
         (span.end - span.start);
-    hovered = points.reduce((best, point) =>
-      Math.abs(point[0] - at) < Math.abs(best[0] - at) ? point : best
+    picked = points.reduce(
+      (best, [time]) => (Math.abs(time - at) < Math.abs(best - at) ? time : best),
+      points[0][0]
     );
   }
+
+  const last = $derived(points.length - 1);
+  const jump = $derived(Math.ceil(last / 20));
+  const steps: Record<string, number> = $derived({
+    ArrowLeft: -1,
+    ArrowDown: -1,
+    ArrowRight: 1,
+    ArrowUp: 1,
+    PageDown: -jump,
+    PageUp: jump,
+    Home: -Infinity,
+    End: Infinity
+  });
+
+  function onkeydown(event: KeyboardEvent) {
+    const step = steps[event.key];
+    if (!step || event.altKey || event.ctrlKey || event.metaKey) return;
+    event.preventDefault();
+    picked = points[Math.min(Math.max((shown ? index : last) + step, 0), last)][0];
+  }
+
+  const when = (at: number) => `${weekday(at * 60_000)} ${clock(at * 60_000)}`;
+  const current = $derived(shown ?? points[last]);
 
   const [lowest, highest] = $derived([
     Math.min(...points.map(([, value]) => value)),
@@ -73,10 +99,18 @@
 <figure class="hydrograph">
   <svg
     viewBox="0 0 {W} {H}"
-    role="img"
+    role="slider"
+    tabindex="0"
     aria-label="Level over the last five days, between {metres(lowest)} and {metres(highest)}"
-    {onpointermove}
-    onpointerleave={() => (hovered = undefined)}
+    aria-valuemin="0"
+    aria-valuemax={last}
+    aria-valuenow={shown ? index : last}
+    aria-valuetext="{when(current[0])}: {metres(current[1])}"
+    onpointerdown={point}
+    onpointermove={point}
+    onpointerleave={(event) => event.pointerType === 'mouse' && (picked = undefined)}
+    onblur={() => (picked = undefined)}
+    {onkeydown}
   >
     {#if gauge.low !== undefined && gauge.high !== undefined}
       <rect
@@ -97,17 +131,16 @@
     {/each}
     <path class="level" d={line} />
     <circle class="latest" cx={x(points.at(-1)![0])} cy={y(points.at(-1)![1])} r="3.5" />
-    {#if hovered}
-      <line class="cursor" x1={x(hovered[0])} x2={x(hovered[0])} y1={TOP} y2={H - BOTTOM} />
-      <circle class="latest" cx={x(hovered[0])} cy={y(hovered[1])} r="3" />
+    {#if shown}
+      <line class="cursor" x1={x(shown[0])} x2={x(shown[0])} y1={TOP} y2={H - BOTTOM} />
+      <circle class="latest" cx={x(shown[0])} cy={y(shown[1])} r="3" />
     {/if}
   </svg>
   <figcaption>
-    {#if hovered}
-      {weekday(hovered[0] * 60_000)}
-      {clock(hovered[0] * 60_000)}: <strong>{metres(hovered[1])}</strong>
+    {#if shown}
+      {when(shown[0])}: <strong>{metres(shown[1])}</strong>
     {:else}
-      Five days, shaded where it's normal. Point at the line for a reading.
+      Five days, shaded where it's normal. Tap or point at the line for a reading.
     {/if}
   </figcaption>
 </figure>
@@ -122,6 +155,10 @@
       width: 100%;
       touch-action: pan-y;
       font-family: var(--font);
+
+      &:focus:not(:focus-visible) {
+        outline: none;
+      }
     }
   }
 
