@@ -16,12 +16,13 @@
     signed,
     stale,
     stateLabel,
+    the,
     trendLabel
   } from '#lib/format.js';
   import { History } from '#lib/history.svelte.js';
   import { useFeed } from '#lib/live.svelte.js';
   import { name, official } from '#lib/meta.js';
-  import { neighbours, reading } from '#lib/rivers.js';
+  import { neighbours } from '#lib/rivers.js';
 
   let { data } = $props();
 
@@ -34,7 +35,11 @@
       ? place || 'River gauge'
       : [`${kindLabel[gauge.kind]} gauge`, place].filter(Boolean).join(', ')
   );
-  const said = $derived(reading(gauge, feed.now));
+  // most gauges are named after their town, which only needs saying once
+  const on = $derived(
+    [gauge.kind === 'river' && gauge.river, gauge.town].find((part) => part && part !== gauge.name)
+  );
+  const title = $derived(`${kindLabel[gauge.kind]} level at ${gauge.name}${on ? `, ${on}` : ''}`);
 
   const lookup = $derived(new Map((feed.live?.gauges ?? data.gauges).map((g) => [g.id, g])));
   const here = $derived(data.river?.stops.find((stop) => stop.id === gauge.id));
@@ -43,14 +48,12 @@
 </script>
 
 <Meta
-  title="{gauge.name}{place ? ` (${place})` : ''}: {said} | {name}"
-  description="{kindLabel[gauge.kind]} level at {gauge.name}{place
-    ? `, ${place}`
-    : ''}: {said}. Five days of readings, its normal range and record high, from the Environment Agency."
+  title="{title} | {name}"
+  description="{title}, live from the Environment Agency, with five days of readings, its normal range and record high."
 />
 
 <article class="gauge">
-  <a class="back" href="/">All rivers</a>
+  <a class="back" href="/rivers">All rivers</a>
   <h1>{gauge.name}</h1>
   <p class="place">
     {#if data.river && gauge.river === data.river.name}
@@ -105,10 +108,10 @@
 
   {#if data.river && here}
     <section>
-      <h2 class="carved rule">Along the {data.river.name}</h2>
+      <h2 class="carved rule">Along {the(data.river.name)}</h2>
       <RiverProfile river={data.river} gauges={lookup} now={feed.now} here={gauge.id} />
       {#if near.up || near.down}
-        <nav class="along" aria-label="Next gauges along the {data.river.name}">
+        <nav class="along" aria-label="Next gauges along {the(data.river.name)}">
           {#if near.up}
             <Neighbour
               stop={near.up}
@@ -131,7 +134,7 @@
       {/if}
       <a class="whole" href="/river/{data.river.slug}">
         {data.river.stops.length === 1 ? 'The only gauge' : `All ${data.river.stops.length} gauges`} on
-        the {data.river.name}
+        {the(data.river.name)}
       </a>
     </section>
   {/if}
@@ -163,17 +166,6 @@
   .gauge {
     display: grid;
     gap: var(--space-4);
-  }
-
-  .back {
-    justify-self: start;
-    font-size: 0.875rem;
-    color: var(--ink-soft);
-  }
-
-  h1 {
-    font-size: 1.75rem;
-    font-weight: 750;
   }
 
   .place {
@@ -231,11 +223,6 @@
   section {
     display: grid;
     gap: var(--space-2);
-  }
-
-  h2 {
-    font-size: 0.75rem;
-    color: var(--ink-soft);
   }
 
   .along {

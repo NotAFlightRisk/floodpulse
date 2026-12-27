@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { busiest, riverBySlug, riverNames } from '../../../src/lib/server/rivers.ts';
+import { busiest, byLetter, riverBySlug, riverNames } from '../../../src/lib/server/rivers.ts';
 import type { Gauge } from '../../../src/lib/types.ts';
 
 const high = (id: string): Gauge => ({
@@ -24,6 +24,25 @@ describe('riverNames', () => {
       gauges: stops.length - 1
     });
     expect(riverNames([])[index]).toMatchObject({ slug: 'ebwy', gauges: 0 });
+  });
+});
+
+describe('byLetter', () => {
+  it('files the River Avon under A, and leaves out rivers with no gauge in the snapshot', () => {
+    const slugs = ['the-bourne-bournemouth', 'avon-stour', 'axe-wookey'];
+    const live = slugs.map((slug) => high(riverBySlug(slug)!.stops[0].id));
+    expect(byLetter(live).map(([letter, rivers]) => [letter, rivers.map((r) => r.slug)])).toEqual([
+      ['A', ['avon-stour', 'axe-wookey']],
+      ['B', ['the-bourne-bournemouth']]
+    ]);
+  });
+});
+
+describe('where', () => {
+  it('tells rivers with the same name apart, by what they flow into or their lowest town', () => {
+    expect(riverBySlug('avon-stour')!.where).toBe('into the River Stour');
+    expect(riverBySlug('stour-christchurch')!.where).toBe('at Christchurch');
+    expect(riverBySlug('thames')!.where).toBeUndefined();
   });
 });
 

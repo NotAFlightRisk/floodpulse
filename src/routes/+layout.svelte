@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { goto } from '$app/navigation';
+  import { goto, snapshot } from '$app/navigation';
   import { page } from '$app/state';
   import ExternalLink from '#lib/components/ExternalLink.svelte';
   import Layers from '#lib/components/Layers.svelte';
@@ -50,6 +50,14 @@
     if (event.key === 'Escape' && picked && !typing && !event.defaultPrevented) goto('/');
   }
 
+  // on a desktop the panel scrolls rather than the page, so SvelteKit won't reset it for us
+  let rail: HTMLElement;
+  snapshot({
+    capture: () => rail.scrollTop,
+    restore: (top) => (rail.scrollTop = top),
+    reset: () => (rail.scrollTop = 0)
+  });
+
   onMount(() => {
     loadPlausible();
     return feed.start();
@@ -69,7 +77,7 @@
 
 <svelte:window {onkeydown} />
 
-<div class="atlas" class:picked>
+<div class="atlas" class:inner={page.route.id !== '/'}>
   <header class="head">
     <Masthead summary={data.summary} {feed} {theme} />
   </header>
@@ -88,7 +96,7 @@
     <Layers bind:shown />
   </section>
 
-  <div class="rail">
+  <div class="rail" bind:this={rail}>
     <main class="panel">
       {@render children()}
     </main>
@@ -150,7 +158,7 @@
       grid-template-areas: 'head' 'map' 'rail';
       height: auto;
 
-      &.picked {
+      &.inner {
         grid-template-rows: auto 45svh auto;
       }
     }

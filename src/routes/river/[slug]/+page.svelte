@@ -2,7 +2,7 @@
   import Glyph from '#lib/components/Glyph.svelte';
   import Meta from '#lib/components/Meta.svelte';
   import RiverProfile from '#lib/components/RiverProfile.svelte';
-  import { distance, metres, plural, stale, stateLabel } from '#lib/format.js';
+  import { distance, metres, plural, stale, stateLabel, the } from '#lib/format.js';
   import { useFeed } from '#lib/live.svelte.js';
   import { name } from '#lib/meta.js';
   import { current } from '#lib/rivers.js';
@@ -33,25 +33,28 @@
     ].filter(([, n]) => n) as [State, number, string][]
   );
   const mouth = $derived(
-    river.into ? `the ${river.into.name}` : river.sea ? 'the sea' : 'where it ends'
+    river.into ? the(river.into.name) : river.sea ? 'the sea' : 'where it ends'
   );
 </script>
 
 <Meta
-  title="{river.name}: levels at {plural(river.stops.length, 'gauge')} | {name}"
-  description="Live levels along the {river.name}, from its source to {mouth}: {plural(
+  title="{river.name}{river.where ? `, ${river.where}` : ''}: levels at {plural(
+    river.stops.length,
+    'gauge'
+  )} | {name}"
+  description="Live levels along {the(river.name)}, from its source to {mouth}: {plural(
     river.stops.length,
     'Environment Agency gauge'
   )}, read against what's normal there."
 />
 
 <article class="river">
-  <a class="back" href="/">All rivers</a>
+  <a class="back" href="/rivers">All rivers</a>
   <h1>{river.name}</h1>
   <p class="place">
     {distance(river.length)} from its source to
     {#if river.into}
-      the <a href="/river/{river.into.slug}">{river.into.name}</a>
+      <a href="/river/{river.into.slug}">{mouth}</a>
     {:else}
       {mouth}
     {/if}
@@ -102,17 +105,6 @@
     gap: var(--space-4);
   }
 
-  .back {
-    justify-self: start;
-    font-size: 0.875rem;
-    color: var(--ink-soft);
-  }
-
-  h1 {
-    font-size: 1.75rem;
-    font-weight: 750;
-  }
-
   .place {
     margin-top: calc(var(--space-3) * -1);
     color: var(--ink-soft);
@@ -144,50 +136,5 @@
   section {
     display: grid;
     gap: var(--space-3);
-  }
-
-  h2 {
-    font-size: 0.75rem;
-    color: var(--ink-soft);
-  }
-
-  .list {
-    display: grid;
-    padding: 0;
-    list-style: none;
-    border-top: 1px solid var(--incise);
-
-    li {
-      border-bottom: 1px solid var(--incise);
-    }
-
-    a {
-      display: flex;
-      align-items: center;
-      gap: var(--space-3);
-      min-height: var(--tap);
-      padding: var(--space-2) 0;
-      text-decoration: none;
-
-      &:hover strong {
-        text-decoration: underline;
-      }
-    }
-
-    span {
-      display: grid;
-      flex: 1;
-      min-width: 0;
-    }
-
-    small {
-      font-size: 0.8125rem;
-      color: var(--ink-soft);
-    }
-
-    b {
-      font-weight: 750;
-      color: var(--water);
-    }
   }
 </style>

@@ -96,6 +96,8 @@ export interface River {
   length: number;
   bounds: [number, number, number, number];
   into?: { slug: string; name: string; km: number };
+  /** Tells it apart, if another river has the same name */
+  where?: string;
   sea?: boolean;
   stops: Stop[];
 }
@@ -105,7 +107,7 @@ export interface RiverName {
   slug: string;
   name: string;
   gauges: number;
-  into?: string;
+  where?: string;
 }
 
 /** [epoch minutes, value] */

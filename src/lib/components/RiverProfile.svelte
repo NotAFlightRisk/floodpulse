@@ -1,7 +1,7 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
-  import { distance, metres, plural, stateLabel } from '#lib/format.js';
-  import { current, position } from '#lib/rivers.js';
+  import { distance, metres, plural, stateLabel, the } from '#lib/format.js';
+  import { bare, current, position } from '#lib/rivers.js';
   import { useSpotlight } from '#lib/spotlight.svelte.js';
   import type { Gauge, River } from '#lib/types.js';
 
@@ -44,7 +44,7 @@
       .filter(([, count]) => count)
   );
   const summary = $derived(
-    `${river.name} from source to ${river.into ? `the ${river.into.name}` : river.sea ? 'the sea' : 'its end'}, ${distance(river.length)} with ${plural(points.length, 'gauge')}${counts.length ? `: ${counts.map(([state, count]) => `${count} ${stateLabel[state].toLowerCase()}`).join(', ')}` : ''}`
+    `${river.name} from source to ${river.into ? the(river.into.name) : river.sea ? 'the sea' : 'its end'}, ${distance(river.length)} with ${plural(points.length, 'gauge')}${counts.length ? `: ${counts.map(([state, count]) => `${count} ${stateLabel[state].toLowerCase()}`).join(', ')}` : ''}`
   );
 
   let hovered = $state<(typeof points)[number]>();
@@ -106,11 +106,7 @@
     {#if !small}
       <text class="end" x={LEFT} y={H - 6}>SOURCE</text>
       <text class="end" x={W - RIGHT} y={H - 6} text-anchor="end">
-        {river.into
-          ? `INTO THE ${river.into.name.replace(/^River /, '').toUpperCase()}`
-          : river.sea
-            ? 'SEA'
-            : 'END'}
+        {river.into ? `INTO THE ${bare(river.into.name).toUpperCase()}` : river.sea ? 'SEA' : 'END'}
       </text>
     {/if}
   </svg>

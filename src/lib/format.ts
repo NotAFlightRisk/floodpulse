@@ -20,6 +20,8 @@ const parse = (iso: string) => Date.parse(/[zZ]|[+-]\d\d:?\d\d$/.test(iso) ? iso
 export const metres = (value: number) => `${value.toFixed(2)} m`;
 /** A river's length, which is only kept to the nearest 0.1 km */
 export const distance = (km: number) => (km ? `${km} km` : 'under 100 m');
+/** "the River Thames", but "the Bourne" for The Bourne */
+export const the = (name: string) => `the ${name.replace(/^The /, '')}`;
 export const plural = (count: number, noun: string) => `${count} ${noun}${count === 1 ? '' : 's'}`;
 export const signed = (value: number) => {
   const size = metres(Math.abs(value));
