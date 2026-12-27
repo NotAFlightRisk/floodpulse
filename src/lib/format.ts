@@ -17,7 +17,7 @@ const days = new Intl.DateTimeFormat('en-GB', { weekday: 'short', timeZone: ZONE
 // the EA's record dates come without a zone, and they're UTC
 const parse = (iso: string) => Date.parse(/[zZ]|[+-]\d\d:?\d\d$/.test(iso) ? iso : `${iso}Z`);
 
-export const metres = (value: number) => `${value.toFixed(2)} m`;
+export const metres = (value: number) => `${value.toFixed(2).replace(/^-0\.00$/, '0.00')} m`;
 /** A river's length, which is only kept to the nearest 0.1 km */
 export const distance = (km: number) => (km ? `${km} km` : 'under 100 m');
 /** "the River Thames", but "the Bourne" for The Bourne */
