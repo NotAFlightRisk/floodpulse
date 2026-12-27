@@ -140,10 +140,6 @@
       <dt>Normal range</dt>
       <dd>{metres(gauge.low)} to {metres(gauge.high)}</dd>
     {/if}
-    {#if gauge.recent}
-      <dt>Highest recent</dt>
-      <dd>{metres(gauge.recent.value)} on {date(gauge.recent.date)}</dd>
-    {/if}
     {#if gauge.record}
       <dt>Record high</dt>
       <dd>{metres(gauge.record.value)} on {date(gauge.record.date)}</dd>

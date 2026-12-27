@@ -57,8 +57,7 @@ function toScale(raw: unknown, value?: number): Partial<Station> {
   return {
     low: ranged ? low : undefined,
     high: ranged ? high : undefined,
-    record: mark(scale.maxOnRecord),
-    recent: mark(scale.highestRecent)
+    record: mark(scale.maxOnRecord)
   };
 }
 
