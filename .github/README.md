@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-<img src="screenshot.png" width="800" alt="A dark map of England's rivers, each stretch coloured by whether its gauge is running normal, below or above normal, beside the latest flood warnings and biggest rises" />
+<img src="screenshot.png" width="800" alt="The River Thames lit up on a dark map from source to sea, coloured by where it's above or below normal, beside a chart and a list of all its gauges" />
 </p>
 
 <details>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ago, date, signed, stale, the } from '../../src/lib/format.ts';
+import { ago, date, metres, signed, stale, the } from '../../src/lib/format.ts';
 
 const now = Date.parse('2026-10-19T15:00:00Z');
 
@@ -27,6 +27,13 @@ describe('stale', () => {
   it('gives a borehole a day and a half', () => {
     expect(stale({ at: '2026-10-18T15:00:00Z', kind: 'ground' }, now)).toBe(false);
     expect(stale({ at: '2026-10-18T02:00:00Z', kind: 'ground' }, now)).toBe(true);
+  });
+});
+
+describe('metres', () => {
+  it("doesn't put a minus on nothing", () => {
+    expect(metres(-0.004)).toBe('0.00 m');
+    expect(metres(-0.36)).toBe('-0.36 m');
   });
 });
 
