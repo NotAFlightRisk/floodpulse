@@ -3,6 +3,7 @@
   import { kindLabel, plural } from '#lib/format.js';
   import type { Feed } from '#lib/live.svelte.js';
   import { riverNames } from '#lib/rivers.js';
+  import { find, index, plain } from '#lib/search.js';
   import type { RiverName } from '#lib/types.js';
 
   let { feed }: { feed: Feed } = $props();
@@ -20,22 +21,25 @@
       .then((list) => (rivers = list))
       .catch(() => {});
 
+  const byRiver = $derived(
+    index(
+      rivers.filter((river) => river.gauges).sort((a, b) => b.gauges - a.gauges),
+      ({ name }) => [name.replace(/^(River|Afon) /, ''), name]
+    )
+  );
+  const byGauge = $derived(
+    index(feed.live?.gauges ?? [], ({ name, river, town, id }) => [name, river, town, id])
+  );
+
   const matches = $derived.by(() => {
-    const words = query.toLowerCase().trim();
-    if (words.length < 2) return [];
-    const found = rivers
-      .filter((river) => river.gauges && river.name.toLowerCase().includes(words))
-      .sort((a, b) => b.gauges - a.gauges)
+    const found = find(byRiver, query)
       .slice(0, RIVERS)
       .map((river) => ({
         href: `/river/${river.slug}`,
         title: river.name,
         meta: [`River, ${plural(river.gauges, 'gauge')}`, river.into && `into the ${river.into}`]
       }));
-    const gauges = (feed.live?.gauges ?? [])
-      .filter((g) =>
-        [g.name, g.river, g.town].some((field) => field?.toLowerCase().includes(words))
-      )
+    const gauges = find(byGauge, query)
       .slice(0, MOST - found.length)
       .map((g) => ({
         href: `/station/${g.id}`,
@@ -44,6 +48,7 @@
       }));
     return [...found, ...gauges];
   });
+  const nothing = $derived(open && feed.live && plain(query).length > 1 && !matches.length);
 
   function pick(href: string) {
     open = false;
@@ -52,6 +57,7 @@
   }
 
   function onkeydown(event: KeyboardEvent) {
+    if (event.key === 'Escape') open = false;
     if (!matches.length) return;
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
@@ -60,8 +66,6 @@
     } else if (event.key === 'Enter') {
       event.preventDefault();
       pick(matches[Math.min(active, matches.length - 1)].href);
-    } else if (event.key === 'Escape') {
-      open = false;
     }
   }
 </script>
@@ -98,6 +102,9 @@
       {/each}
     </ul>
   {/if}
+  <p class:nothing role="status">
+    {#if nothing}No river, town or gauge matches that{/if}
+  </p>
 </div>
 
 <style>
@@ -119,7 +126,8 @@
     }
   }
 
-  ul {
+  ul,
+  .nothing {
     position: absolute;
     inset: calc(100% + var(--space-1)) 0 auto;
     z-index: 2;
@@ -129,6 +137,12 @@
     border: 1px solid var(--incise);
     border-radius: var(--radius);
     box-shadow: 0 8px 24px var(--incise);
+  }
+
+  .nothing {
+    padding: var(--space-3);
+    font-size: 0.875rem;
+    color: var(--ink-soft);
   }
 
   li {

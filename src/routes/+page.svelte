@@ -80,7 +80,7 @@
           </li>
         {/each}
       </ol>
-      <p class="note">Biggest rises over the last three hours.</p>
+      <p class="note">Biggest rises over the last three hours, leaving out the tide.</p>
     {:else if latest.tracked}
       <p class="calm">
         Nothing's rising more than a few centimetres. The rivers are having a quiet one.

@@ -34,9 +34,14 @@ describe('extend', () => {
 describe('change', () => {
   const latest: Point = [2000, 1.5];
 
-  it('compares with the reading nearest three hours earlier', () => {
-    const points: Point[] = [[1790, 1.0], [1815, 1.2], [1900, 1.4], latest];
-    expect(change(points, latest)).toBe(0.3);
+  it('compares with the middle of the readings around three hours earlier', () => {
+    const points: Point[] = [[1790, 1.0], [1805, 1.1], [1820, 1.2], [1900, 1.4], latest];
+    expect(change(points, latest)).toBe(0.4);
+  });
+
+  it("isn't fooled by one bad reading", () => {
+    const steady: Point[] = [[1805, 6.79], [1820, 3.15], [1835, 6.78], latest];
+    expect(change(steady, [2000, 6.78])).toBe(0);
   });
 
   it("gives up when nothing's close enough to three hours ago", () => {
@@ -99,6 +104,17 @@ describe('readGauges', () => {
       at: '2026-10-19T15:00:00.000Z',
       trend: 'rising'
     });
+  });
+
+  it('says a borehole is rising when there is less of a drop to the water', () => {
+    const borehole: Station = { ...station, kind: 'ground', unit: 'mBDAT' };
+    const { gauges } = readGauges(
+      [borehole],
+      new Map([[station.measure, { value: 5.0, at }]]),
+      { [station.measure]: [[now - 180, 5.2]] },
+      Date.parse(at)
+    );
+    expect(gauges[0]).toMatchObject({ value: 5.0, change: 0.2, trend: 'rising' });
   });
 
   it('stops calling a trend once the gauge has gone quiet', () => {

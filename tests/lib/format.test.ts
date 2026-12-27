@@ -35,5 +35,6 @@ describe('signed', () => {
     expect(signed(0.123)).toBe('+0.12 m');
     expect(signed(-0.04)).toBe('-0.04 m');
     expect(signed(0)).toBe('0.00 m');
+    expect(signed(-0.004)).toBe('0.00 m');
   });
 });

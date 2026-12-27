@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { clock, metres, weekday } from '#lib/format.js';
+  import { clock, downwards, metres, weekday } from '#lib/format.js';
   import type { Gauge, Point } from '#lib/types.js';
 
   let { points, gauge }: { points: Point[]; gauge: Gauge } = $props();
@@ -26,8 +26,10 @@
 
   const x = (at: number) =>
     LEFT + ((at - span.start) / (span.end - span.start || 1)) * (W - LEFT - RIGHT);
-  const y = (value: number) =>
-    TOP + (1 - (value - span.low) / (span.high - span.low)) * (H - TOP - BOTTOM);
+  const y = (value: number) => {
+    const up = (value - span.low) / (span.high - span.low);
+    return TOP + (downwards(gauge.unit) ? up : 1 - up) * (H - TOP - BOTTOM);
+  };
 
   const line = $derived(
     points

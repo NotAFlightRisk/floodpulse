@@ -1,3 +1,4 @@
+import { downwards } from '#lib/format.js';
 import type { Gauge, Point, State, Station, Trend } from '#lib/types.js';
 
 export type Trail = Record<string, Point[]>;
@@ -16,14 +17,15 @@ export function extend(points: Point[] = [], latest: Point): Point[] {
   return [...kept, latest].sort((a, b) => a[0] - b[0]);
 }
 
-/** How far the level has moved over about three hours, if we saw it three hours ago */
+/** How far the level has moved over about three hours, going by the middle of what we saw back then */
 export function change(points: Point[], latest: Point) {
-  let best: Point | undefined;
-  for (const point of points) {
-    const off = Math.abs(latest[0] - WINDOW - point[0]);
-    if (off <= SLACK && (!best || off < Math.abs(latest[0] - WINDOW - best[0]))) best = point;
-  }
-  return best && Math.round((latest[1] - best[1]) * 1000) / 1000;
+  const then = points
+    .filter(([at]) => Math.abs(latest[0] - WINDOW - at) <= SLACK)
+    .map(([, level]) => level)
+    .sort((a, b) => a - b);
+  if (!then.length) return;
+  const middle = (then[(then.length - 1) >> 1] + then[then.length >> 1]) / 2;
+  return Math.round((latest[1] - middle) * 1000) / 1000;
 }
 
 export function trendOf(delta: number | undefined): Trend {
@@ -60,7 +62,8 @@ export function readGauges(
     next[station.measure] = points;
     // the newest we've ever seen, in case the EA hands back an older one
     const latest = points.at(-1)!;
-    const delta = now / 60_000 - latest[0] > QUIET ? undefined : change(points, latest);
+    const moved = now / 60_000 - latest[0] > QUIET ? undefined : change(points, latest);
+    const delta = moved && downwards(station.unit) ? -moved : moved;
     return {
       ...station,
       value: latest[1],

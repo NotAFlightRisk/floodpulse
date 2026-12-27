@@ -34,6 +34,21 @@ describe('summarise', () => {
     expect(summary.risers.map((g) => g.id)).toEqual(['fast', 'slow']);
   });
 
+  it("doesn't call a river on the move when it's only the tide", () => {
+    const summary = summarise({
+      fetchedAt: '2026-10-19T15:00:00Z',
+      rain: [],
+      warnings: [],
+      gauges: [
+        gauge('flood', { trend: 'rising', change: 0.3 }),
+        gauge('estuary', { tidal: true, trend: 'rising', change: 4.2, state: 'high' }),
+        gauge('ebbing', { tidal: true, trend: 'falling', change: -3.1 })
+      ]
+    });
+    expect(summary).toMatchObject({ rivers: 3, high: 1, rising: 1, falling: 0, tracked: 1 });
+    expect(summary.risers.map((g) => g.id)).toEqual(['flood']);
+  });
+
   it('leaves out gauges that have gone quiet, even if they last read high', () => {
     const summary = summarise({
       fetchedAt: '2026-10-19T15:00:00Z',
