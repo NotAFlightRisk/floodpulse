@@ -35,6 +35,7 @@
   interface Props {
     live?: Live;
     picked?: Picked;
+    place?: { lat?: number; lon?: number };
     river?: River;
     shown: Shown;
     theme: Theme;
@@ -42,7 +43,7 @@
     spotlight: Spotlight;
   }
 
-  let { live, picked, river, shown, theme, tiles, spotlight }: Props = $props();
+  let { live, picked, place, river, shown, theme, tiles, spotlight }: Props = $props();
 
   const ENGLAND: [number, number, number, number] = [-6.4, 49.9, 2.1, 55.85];
   const OUTLINES_FROM = 8;
@@ -282,6 +283,7 @@
     target.addSource('showers', { type: 'geojson', data: collection([]) });
     target.addSource('warnings', { type: 'geojson', data: collection([]) });
     target.addSource('outlines', { type: 'geojson', data: collection([]) });
+    target.addSource('ring', { type: 'geojson', data: collection([]) });
 
     for (const layer of LAYERS) target.addLayer(layer, 'places');
     // under the rivers, so the rain doesn't muddy their colours
@@ -371,8 +373,7 @@
     target.addLayer({
       id: 'ring',
       type: 'circle',
-      source: 'gauges',
-      filter: ['==', ['get', 'id'], ''],
+      source: 'ring',
       paint: { 'circle-radius': 14, 'circle-color': 'transparent', 'circle-stroke-width': 2 }
     });
     target.addLayer({
@@ -450,7 +451,10 @@
       data.warnings
         .filter((w) => outlines.has(w.id))
         .map(async (w) =>
-          (await outlines.get(w.id)!).map((f) => ({ ...f, properties: { severity: w.severity } }))
+          (await outlines.get(w.id)!).map((f) => ({
+            ...f,
+            properties: { id: w.id, severity: w.severity }
+          }))
         )
     );
     if (data === live)
@@ -504,6 +508,7 @@
           unsupported = true;
           return;
         }
+        look(target, 0);
         target.addControl(new NavigationControl({ showCompass: false }), 'top-right');
         target.addControl(new AttributionControl({ compact: true }), 'top-right');
         // already compact, so maplibre never pops the credits open by itself
@@ -544,21 +549,32 @@
     if (!map) return;
     const kinds = (['river', 'tidal', 'ground'] as const).filter((kind) => shown[kind]);
     const focus = river?.stops.map((stop) => stop.id) ?? [];
+    // whatever's picked gets drawn, even with its layer off
+    const chosen = (kind: Picked['kind']): ExpressionSpecification => [
+      '==',
+      ['get', 'id'],
+      picked?.kind === kind ? picked.id : ''
+    ];
     // zoomed out the rivers do the talking, but boreholes have no river to colour
     map.setFilter('gauges', [
-      'all',
-      ['in', ['get', 'kind'], ['literal', kinds]],
+      'any',
+      chosen('station'),
       [
-        'any',
-        ['>=', ['zoom'], GAUGES_FROM],
-        ['==', ['get', 'kind'], 'ground'],
-        ['in', ['get', 'id'], ['literal', focus]]
+        'all',
+        ['in', ['get', 'kind'], ['literal', kinds]],
+        [
+          'any',
+          ['>=', ['zoom'], GAUGES_FROM],
+          ['==', ['get', 'kind'], 'ground'],
+          ['in', ['get', 'id'], ['literal', focus]]
+        ]
       ]
     ]);
-    for (const layer of ['rain', 'rain-cloud', 'rain-lines'])
+    map.setFilter('rain', shown.rain ? null : chosen('rain'));
+    for (const layer of ['rain-cloud', 'rain-lines'])
       map.setLayoutProperty(layer, 'visibility', shown.rain ? 'visible' : 'none');
     for (const layer of ['warnings', 'outlines-fill', 'outlines-line'])
-      map.setLayoutProperty(layer, 'visibility', shown.warnings ? 'visible' : 'none');
+      map.setFilter(layer, shown.warnings ? null : chosen('warning'));
     const network = [
       'streams',
       'river-lit',
@@ -622,7 +638,9 @@
     if (!map) return;
     const id = picked?.kind === 'station' ? picked.id : '';
     const keep = river?.stops.map((stop) => stop.id) ?? (id ? [id] : []);
-    map.setFilter('ring', ['==', ['get', 'id'], id]);
+    const spot =
+      picked?.kind !== 'warning' && place?.lat !== undefined && point(place.lon!, place.lat);
+    map.getSource<GeoJSONSource>('ring')!.setData(spot || collection([]));
     map.setPaintProperty(
       'gauges',
       'icon-opacity',
@@ -632,40 +650,34 @@
       map.setPaintProperty(layer, 'line-opacity', value);
   });
 
-  function fly(target: Map, data: Live, { kind, id }: Picked) {
-    const duration = calm.current ? 0 : 1200;
+  function fly(target: Map, { kind }: Picked, duration: number) {
     if (kind === 'river' && river)
       return target.fitBounds(river.bounds, { padding: padding(40), maxZoom: 13, duration });
-    const list = kind === 'station' ? data.gauges : kind === 'rain' ? data.rain : data.warnings;
-    const found = (list as { id: string; lat?: number; lon?: number }[]).find(
-      (item) => item.id === id
-    );
-    if (found?.lat === undefined) return;
+    if (place?.lat === undefined) return;
     target.flyTo({
-      center: [found.lon!, found.lat],
+      center: [place.lon!, place.lat],
       zoom: Math.max(target.getZoom(), kind === 'warning' ? 10 : 11),
       duration
     });
   }
 
-  const ready = $derived(Boolean(map && live));
-
   // where the map was before anything was picked, to go back to after
   let overview: CameraOptions | undefined;
+  let seen: Picked | undefined;
 
-  // only when the pick changes, not every time the readings do
+  function look(target: Map, duration = calm.current ? 0 : 1200) {
+    seen = picked;
+    if (picked) {
+      overview ??= { center: target.getCenter(), zoom: target.getZoom() };
+      fly(target, picked, duration);
+    } else if (overview) {
+      target.easeTo({ ...overview, duration });
+      overview = undefined;
+    }
+  }
+
   $effect(() => {
-    if (!ready) return;
-    const pick = picked;
-    untrack(() => {
-      if (pick) {
-        overview ??= { center: map!.getCenter(), zoom: map!.getZoom() };
-        fly(map!, live!, pick);
-      } else if (overview) {
-        map!.easeTo({ ...overview, duration: calm.current ? 0 : 1200 });
-        overview = undefined;
-      }
-    });
+    if (map && picked !== seen) untrack(() => look(map!));
   });
 </script>
 
