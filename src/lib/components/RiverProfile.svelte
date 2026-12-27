@@ -1,6 +1,6 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
-  import { metres, stateLabel } from '#lib/format.js';
+  import { distance, metres, plural, stateLabel } from '#lib/format.js';
   import { current, position } from '#lib/rivers.js';
   import { useSpotlight } from '#lib/spotlight.svelte.js';
   import type { Gauge, River } from '#lib/types.js';
@@ -27,7 +27,7 @@
   // how far past either edge of normal there's room to show, in widths of the normal range
   const [FLOOR, CEILING] = [-0.75, 1.75];
 
-  const x = (km: number) => LEFT + (km / river.length) * (W - LEFT - RIGHT);
+  const x = (km: number) => LEFT + (km / (river.length || 1)) * (W - LEFT - RIGHT);
   const y = (p: number) =>
     TOP + ((CEILING - Math.min(Math.max(p, FLOOR), CEILING)) / (CEILING - FLOOR)) * (PLOT - TOP);
 
@@ -44,7 +44,7 @@
       .filter(([, count]) => count)
   );
   const summary = $derived(
-    `${river.name} from source to ${river.into ? `the ${river.into.name}` : river.sea ? 'the sea' : 'its end'}, ${river.length} km with ${points.length} gauge${points.length === 1 ? '' : 's'}${counts.length ? `: ${counts.map(([state, count]) => `${count} ${stateLabel[state].toLowerCase()}`).join(', ')}` : ''}`
+    `${river.name} from source to ${river.into ? `the ${river.into.name}` : river.sea ? 'the sea' : 'its end'}, ${distance(river.length)} with ${plural(points.length, 'gauge')}${counts.length ? `: ${counts.map(([state, count]) => `${count} ${stateLabel[state].toLowerCase()}`).join(', ')}` : ''}`
   );
 
   let hovered = $state<(typeof points)[number]>();

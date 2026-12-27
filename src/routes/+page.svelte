@@ -6,7 +6,7 @@
   import Meta from '#lib/components/Meta.svelte';
   import Plaque from '#lib/components/Plaque.svelte';
   import RiverProfile from '#lib/components/RiverProfile.svelte';
-  import { ago, metres, severityLabel, signed } from '#lib/format.js';
+  import { ago, distance, metres, plural, severityLabel, signed } from '#lib/format.js';
   import { useFeed } from '#lib/live.svelte.js';
   import { description, title } from '#lib/meta.js';
   import { current } from '#lib/rivers.js';
@@ -20,15 +20,12 @@
   const latest = $derived(feed.live ? summarise(feed.live) : data.summary);
   const lookup = $derived(new Map(feed.live?.gauges.map((g) => [g.id, g])));
 
-  const gauges = (n: number) => `${n} gauge${n === 1 ? '' : 's'}`;
-
   function said({ stops, length }: River) {
-    if (!feed.live) return `${gauges(stops.length)} over ${length} km`;
+    const gauges = plural(stops.length, 'gauge');
+    if (!feed.live) return `${gauges} over ${distance(length)}`;
     const high = stops.filter((stop) => current(lookup.get(stop.id), feed.now) === 'high').length;
-    if (!high) return `${gauges(stops.length)}, none above normal`;
-    return stops.length === 1
-      ? 'Its gauge is above normal'
-      : `${high} of ${gauges(stops.length)} above normal`;
+    if (!high) return `${gauges}, none above normal`;
+    return stops.length === 1 ? 'Its gauge is above normal' : `${high} of ${gauges} above normal`;
   }
 </script>
 

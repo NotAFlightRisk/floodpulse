@@ -46,13 +46,15 @@ export const gauged = (river: River, gauges: Map<string, Gauge>): River => ({
 });
 
 /** Every river, biggest first, with what it flows into for telling two Avons apart */
-export const riverNames = (): RiverName[] =>
-  entries.map(({ slug, name, gauges, into }) => ({
+export function riverNames(live: Gauge[]): RiverName[] {
+  const ids = new Set(live.map((gauge) => gauge.id));
+  return entries.map(({ slug, name, gauges, into }) => ({
     slug,
     name,
-    gauges: gauges.length,
+    gauges: gauges.filter(([id]) => ids.has(id)).length,
     into: into && entries[into[0]].name
   }));
+}
 
 /** The rivers with the most gauges above normal, then the most rising, then the longest */
 export function busiest(gauges: Gauge[], count = 6) {

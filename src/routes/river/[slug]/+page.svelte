@@ -2,7 +2,7 @@
   import Glyph from '#lib/components/Glyph.svelte';
   import Meta from '#lib/components/Meta.svelte';
   import RiverProfile from '#lib/components/RiverProfile.svelte';
-  import { metres, stale, stateLabel } from '#lib/format.js';
+  import { distance, metres, plural, stale, stateLabel } from '#lib/format.js';
   import { useFeed } from '#lib/live.svelte.js';
   import { name } from '#lib/meta.js';
   import { current } from '#lib/rivers.js';
@@ -38,16 +38,18 @@
 </script>
 
 <Meta
-  title="{river.name}: levels at {river.stops.length} gauges | {name}"
-  description="Live levels along the {river.name}, from its source to {mouth}: {river.stops
-    .length} Environment Agency gauges, each read against its own normal range."
+  title="{river.name}: levels at {plural(river.stops.length, 'gauge')} | {name}"
+  description="Live levels along the {river.name}, from its source to {mouth}: {plural(
+    river.stops.length,
+    'Environment Agency gauge'
+  )}, read against what's normal there."
 />
 
 <article class="river">
   <a class="back" href="/">All rivers</a>
   <h1>{river.name}</h1>
   <p class="place">
-    {river.length} km from its source to
+    {distance(river.length)} from its source to
     {#if river.into}
       the <a href="/river/{river.into.slug}">{river.into.name}</a>
     {:else}
@@ -114,6 +116,10 @@
   .place {
     margin-top: calc(var(--space-3) * -1);
     color: var(--ink-soft);
+
+    &::first-letter {
+      text-transform: uppercase;
+    }
   }
 
   .chips {
