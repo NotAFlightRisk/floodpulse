@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { busiest, riverBySlug } from '../../../src/lib/server/rivers.ts';
+import { busiest, riverBySlug, riverNames } from '../../../src/lib/server/rivers.ts';
 import type { Gauge } from '../../../src/lib/types.ts';
 
 const high = (id: string): Gauge => ({
@@ -14,6 +14,17 @@ const high = (id: string): Gauge => ({
   at: new Date().toISOString(),
   trend: 'steady',
   state: 'high'
+});
+
+describe('riverNames', () => {
+  it('only counts gauges in the snapshot, and keeps a river with none so the map can look it up', () => {
+    const { index, stops } = riverBySlug('ebwy')!;
+    expect(riverNames(stops.slice(1).map(({ id }) => high(id)))[index]).toMatchObject({
+      slug: 'ebwy',
+      gauges: stops.length - 1
+    });
+    expect(riverNames([])[index]).toMatchObject({ slug: 'ebwy', gauges: 0 });
+  });
 });
 
 describe('busiest', () => {

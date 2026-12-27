@@ -1,6 +1,6 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
-  import { kindLabel } from '#lib/format.js';
+  import { kindLabel, plural } from '#lib/format.js';
   import type { Feed } from '#lib/live.svelte.js';
   import { riverNames } from '#lib/rivers.js';
   import type { RiverName } from '#lib/types.js';
@@ -24,16 +24,13 @@
     const words = query.toLowerCase().trim();
     if (words.length < 2) return [];
     const found = rivers
-      .filter((river) => river.name.toLowerCase().includes(words))
+      .filter((river) => river.gauges && river.name.toLowerCase().includes(words))
       .sort((a, b) => b.gauges - a.gauges)
       .slice(0, RIVERS)
       .map((river) => ({
         href: `/river/${river.slug}`,
         title: river.name,
-        meta: [
-          `River, ${river.gauges} gauge${river.gauges === 1 ? '' : 's'}`,
-          river.into && `into the ${river.into}`
-        ]
+        meta: [`River, ${plural(river.gauges, 'gauge')}`, river.into && `into the ${river.into}`]
       }));
     const gauges = (feed.live?.gauges ?? [])
       .filter((g) =>

@@ -421,7 +421,9 @@
     const kind = { gauges: 'station', warnings: 'warning', rain: 'rain' }[layer.id];
     if (kind) return goto(`/${kind}/${p.id}`, { reset: false });
     if (byId.has(p.g)) return goto(`/station/${p.g}`, { reset: false });
-    if (p.r !== undefined) goto(`/river/${(await riverNames())[p.r].slug}`, { reset: false });
+    if (p.r === undefined) return;
+    const { slug, gauges } = (await riverNames())[p.r];
+    if (gauges) goto(`/river/${slug}`, { reset: false });
   }
 
   // a failed outline is forgotten, so the next pan has another go
@@ -633,7 +635,7 @@
   function fly(target: Map, data: Live, { kind, id }: Picked) {
     const duration = calm.current ? 0 : 1200;
     if (kind === 'river' && river)
-      return target.fitBounds(river.bounds, { padding: padding(40), duration });
+      return target.fitBounds(river.bounds, { padding: padding(40), maxZoom: 13, duration });
     const list = kind === 'station' ? data.gauges : kind === 'rain' ? data.rain : data.warnings;
     const found = (list as { id: string; lat?: number; lon?: number }[]).find(
       (item) => item.id === id

@@ -7,7 +7,9 @@ export async function GET() {
   const { gauges }: Live = JSON.parse((await liveBody()) ?? '{"gauges":[]}');
   const pages = [
     '/',
-    ...riverNames().map((river) => `/river/${river.slug}`),
+    ...riverNames(gauges)
+      .filter((river) => river.gauges)
+      .map((river) => `/river/${river.slug}`),
     ...gauges.map((gauge) => `/station/${gauge.id}`)
   ];
   const urls = pages.map((path) => `<url><loc>${site}${path}</loc></url>`).join('');

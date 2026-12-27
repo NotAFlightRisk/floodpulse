@@ -130,7 +130,8 @@
         </nav>
       {/if}
       <a class="whole" href="/river/{data.river.slug}">
-        All {data.river.stops.length} gauges on the {data.river.name}
+        {data.river.stops.length === 1 ? 'The only gauge' : `All ${data.river.stops.length} gauges`} on
+        the {data.river.name}
       </a>
     </section>
   {/if}

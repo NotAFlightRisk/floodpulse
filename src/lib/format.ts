@@ -18,6 +18,9 @@ const days = new Intl.DateTimeFormat('en-GB', { weekday: 'short', timeZone: ZONE
 const parse = (iso: string) => Date.parse(/[zZ]|[+-]\d\d:?\d\d$/.test(iso) ? iso : `${iso}Z`);
 
 export const metres = (value: number) => `${value.toFixed(2)} m`;
+/** A river's length, which is only kept to the nearest 0.1 km */
+export const distance = (km: number) => (km ? `${km} km` : 'under 100 m');
+export const plural = (count: number, noun: string) => `${count} ${noun}${count === 1 ? '' : 's'}`;
 export const signed = (value: number) =>
   `${value > 0 ? '+' : value < 0 ? '-' : ''}${metres(Math.abs(value))}`;
 export const millimetres = (value: number) => `${value.toFixed(1)} mm`;

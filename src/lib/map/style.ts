@@ -129,6 +129,7 @@ export function basemap(colours: Palette): StyleSpecification {
         url: 'https://tiles.mapterhorn.com/tilejson.json',
         encoding: 'terrarium',
         tileSize: 512,
+        maxzoom: 16,
         attribution: credit('https://mapterhorn.com/attribution', '© Mapterhorn')
       }
     },
