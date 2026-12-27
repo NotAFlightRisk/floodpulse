@@ -78,6 +78,7 @@
     <Map
       live={feed.live}
       {picked}
+      place={page.data.gauge ?? page.data.warning}
       river={page.data.river}
       {shown}
       {theme}
